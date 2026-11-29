@@ -1,0 +1,11 @@
+---
+title: "Detección de Anomalías Multivariantes: Mahalanobis Clásico vs. Robusto (MCD)"
+subtitle: "Análisis geométrico del efecto de enmascaramiento sobre el dataset mtcars"
+author: "Daniel Alejandro Lopez"
+date: "`r format(Sys.Date(), '%Y-%m-%d')`"
+output:
+  github_document:
+    toc: true
+    toc_depth: 3
+---
+
