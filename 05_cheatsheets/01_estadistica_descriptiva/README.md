@@ -128,6 +128,7 @@ outliers = datos[(datos < lim_inf) | (datos > lim_sup)]  # array([65])
 * **Qué mide**: La relación entre la desviación estándar y la media. Es una medida adimensional (sin unidades) que suele expresarse en porcentaje.
 * **Cuándo usarlo**: Para comparar la dispersión relativa de dos variables medidas en distintas unidades (ej. peso en kg vs. estatura en cm) o con órdenes de magnitud muy diferentes (ej. volatilidad del precio de una acción de 10 € frente a una de 1,000 €).
 * **Precaución**: No lo uses si la media es cercana a $0$ (el cociente explota) ni en escalas de intervalo con cero arbitrario (como grados Celsius).
+
 $$CV = \frac{s}{\vert{}\bar{x}\vert{}} \quad \left(\text{o en porcentaje: } CV\% = \frac{s}{\vert{}\bar{x}\vert{}} \times 100\right)$$
 * **Ejemplo práctico**:
     * Variable A (Salarios anuales): $\bar{x}_A = 45,000\text{ €}$, $s_A = 9,000\text{ €} \implies CV_A = \frac{9,000}{45,000} = 0.20 \text{ (20\%)}$
