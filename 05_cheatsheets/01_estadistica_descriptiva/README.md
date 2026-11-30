@@ -127,9 +127,10 @@ rango_est = rango / ((np.max(x) + np.min(x)) / 2)
 * **Cómo interpretarla**: A mayor varianza, más dispersos están los datos. Como está en unidades al cuadrado (ej. $\text{min}^2$
 
 
-$$s^2 = \frac{1}{n - 1} \sum_{i=1}^{n} (x_i - \bar{x})^2$$$$\sigma^2 = \frac{1}{N} \sum_{i=1}^{N} (x_i - \mu)^2 \quad \text{(Poblacional)}$$
+$$s^2 = \frac{1}{n - 1} \sum_{i=1}^{n} (x_i - \bar{x})^2$$
 
 $$\sigma^2 = \frac{1}{N} \sum_{i=1}^{N} (x_i - \mu)^2 \quad \text{(Poblacional)}$$
+
 
 * **Ejemplo manual**: Para $X = [4, 6, 8, 10, 12]$, la media es $\bar{x} = 8$:
 
@@ -194,31 +195,19 @@ outliers = datos[(datos < lim_inf) | (datos > lim_sup)]  # array([65])
 
 ### Coeficiente de Variación ($CV$)
 
-* **Para qué sirve**: Relativiza la desviación estándar respecto a la media, eliminando las unidades de medida.
-El coeficiente de variación de Pearson (CV) mide la dispersión relativa de un conjunto de datos respecto a su media aritmética, expresada habitualmente como un porcentaje o proporción. Un valor más bajo indica datos más agrupados y una media más representativa; un valor más alto señala mayor heterogeneidad y menor representatividad del promedio.
-* **Cuándo usarlo**: Para comparar la dispersión de variables con distintas unidades (ej. peso en kg vs. estatura en cm) o con medias muy diferentes (las variables con media alta suelen tener desviaciones estándar numéricamente mayores). No usar si $\bar{x} \approx 0$
-* **Cómo interpretarlo**: Indica cuántas veces representa la desviación estándar respecto a la media (ej. $CV = 0.25$ significa que la desviación estándar equivale al 25% de la media).
+- **Para qué sirve**: Relativiza la desviación estándar respecto a la media, eliminando las unidades de medida. Mide la dispersión relativa de un conjunto de datos respecto a su media aritmética, expresada como proporción o porcentaje.
+- **Cuándo usarlo**: Para comparar la dispersión relativa de variables medidas en distintas unidades (ej. peso en kg vs. estatura en cm) o con órdenes de magnitud muy diferentes (las variables con media alta suelen tener desviaciones estándar numéricamente mayores). **No usar** si $\bar{x} \approx 0$ ni en escalas de intervalo con cero arbitrario (como grados Celsius).
+- **Cómo interpretarlo**: Indica cuántas veces representa la desviación estándar respecto a la media:
+  - **Regla del 30% (0.30):** Un $CV \le 0.30$ indica un conjunto homogéneo donde la media es representativa; por encima de $0.30$ sugiere alta heterogeneidad.
+  - **Cercano a 0:** Datos muy concentrados alrededor de la media.
+  - **Cercano o superior a 1 (100%):** Dispersión muy elevada; la media pierde utilidad como resumen central.
 
-$$CV = \frac{s}{\lvert \bar{x} \rvert}$$
+$$CV = \frac{s}{\lvert \bar{x} \rvert} \qquad \text{o en porcentaje:} \qquad CV\% = \frac{s}{\lvert \bar{x} \rvert} \times 100$$
 
-* **Reglas prácticas de interpretación**:
-    * Regla del 30% (0,3): Un CV igual o inferior al 30% suele indicar un conjunto homogéneo donde la media es representativa; por encima del 30% sugiere mayor dispersión y pérdida de representatividad de la media.
-    * Cercano a 0: Los valores están muy concentrados alrededor de la media (baja variabilidad).
-    * Cercano o superior a 1 (100%): La dispersión es elevada en relación con el promedio y la media pierde utilidad como resumen central.
-* **Cuándo usarlo**: Para comparar la dispersión relativa de dos variables medidas en distintas unidades (ej. peso en kg vs. estatura en cm) o con órdenes de magnitud muy diferentes (ej. volatilidad del precio de una acción de 10 € frente a una de 1,000 €).
-* **Precaución**: No lo uses si la media es cercana a $0$ (el cociente explota) ni en escalas de intervalo con cero arbitrario (como grados Celsius).
-
-$$CV = \frac{s}{\vert{}\bar{x}\vert{}} \quad \left(\text{o en porcentaje: } CV\% = \frac{s}{\vert{}\bar{x}\vert{}} \times 100\right)$$
-
-* **Ejemplo práctico**:
-    * Variable A (Salarios anuales): 
-    $\bar{x}_A = 45,000\text{ €}$, $s_A = 9,000\text{ €} \implies CV_A = \frac{9,000}{45,000} = 0.20 \text{ (20\%)}$
-
-    * Variable B (Edad empleados): 
-    $\bar{x}_B = 30\text{ años}$, $s_B = 9\text{ años} \implies CV_B = \frac{9}{30} = 0.30 \text{ (30\%)}$
-    
-    * Aunque el salario tiene una desviación estándar numéricamente gigante, la edad tiene mayor dispersión relativa.
-
+- **Ejemplo práctico**:
+  - Variable A (Salarios anuales): $\bar{x}_A = 45,000\text{ EUR}$, $s_A = 9,000\text{ EUR} \implies CV_A = \frac{9,000}{45,000} = 0.20$ (20%)
+  - Variable B (Edad empleados): $\bar{x}_B = 30\text{ años}$, $s_B = 9\text{ años} \implies CV_B = \frac{9}{30} = 0.30$ (30%)
+  - Aunque el salario tiene una desviación estándar numéricamente gigante, la edad tiene mayor dispersión relativa.
 
 ```python
 cv = np.std(datos, ddof=1) / np.abs(np.mean(datos))
@@ -268,13 +257,13 @@ excess_kurt = stats.kurtosis(datos, fisher=True, bias=False)  # fisher=True rest
 
 ![Transformaciones y Escalado](assets/transformaciones_escalado.png)
 
-|Técnica|Para qué sirve|Cuándo usarla|Fórmula|
-|:---|:---|:---|:---|
-|**Tipificación (Z-score)**|Centra la variable en μ=0 y σ=1 (indica a cuántas desviaciones estándar está cada dato de la media). No cambia la forma de la distribución.|Antes de algoritmos basados en distancias o gradientes (KNN, SVM, PCA, Regresión regularizada)."|$z_i = \frac{x_i - \bar{x}}{s}$|
-|**Escalado Min-Max**|Re-escala todos los valores linealmente al rango fijo [0,1]. Muy sensible a outliers.|Redes neuronales, procesamiento de imágenes o variables acotadas sin valores atípicos extremos.|$x'_i = \frac{x_i - x_{\min}}{x_{\max} - x_{\min}}$|
-|**Clipping (Recorte)**|Limita los valores extremos fijando un suelo y un techo (ej. Percentil 1 y Percentil 99).|Cuando hay outliers reales que distorsionan el entrenamiento pero no quieres eliminar las filas.|$x'_i = \min(\max(x_i, P_{01}), P_{99})$|
-|**Logarítmica (log)**|Comprime la cola derecha de distribuciones exponenciales o muy sesgadas positivamente.|"Salarios, precios, conteos, poblaciones (x>0).|$x'_i = \ln(x_i)$|
-|**Box-Cox**|Encuentra automáticamente el exponente λ óptimo para acercar una variable positiva (x>0) lo máximo posible a una Normal.|Cuando necesitas cumplir normalidad en modelos paramétricos y el logaritmo no basta.|$x_i^{(\lambda)} = \begin{cases} \frac{x_i^\lambda - 1}{\lambda} & \lambda \neq 0 \\\\ \ln(x_i) & \lambda = 0 \end{cases}$|
+| Técnica | Para qué sirve | Cuándo usarla | Fórmula |
+| :--- | :--- | :--- | :--- |
+| **Tipificación (Z-score)** | Centra la variable en $\mu = 0$ y $\sigma = 1$ (indica a cuántas desviaciones estándar está cada dato de la media). No cambia la forma de la distribución. | Antes de algoritmos basados en distancias o gradientes (KNN, SVM, PCA, Regresión regularizada). | $z = \frac{x - \bar{x}}{s}$ |
+| **Escalado Min-Max** | Re-escala todos los valores linealmente al rango fijo $[0, 1]$. Muy sensible a *outliers*. | Redes neuronales, procesamiento de imágenes o variables acotadas sin valores atípicos extremos. | $x_{\text{norm}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$ |
+| **Clipping (Recorte)** | Limita los valores extremos fijando un suelo y un techo (ej. Percentil 1 y Percentil 99). | Cuando hay *outliers* reales que distorsionan el entrenamiento pero no quieres eliminar las filas. | $x_{\text{clip}} = \min(\max(x, P_{01}), P_{99})$ |
+| **Logarítmica (log)** | Comprime la cola derecha de distribuciones exponenciales o muy sesgadas positivamente. | Salarios, precios, conteos, poblaciones ($x > 0$). | $x_{\log} = \ln(x)$ |
+| **Box-Cox** | Encuentra automáticamente el exponente $\lambda$ óptimo para acercar una variable positiva ($x > 0$) lo máximo posible a una Normal. | Cuando necesitas cumplir normalidad en modelos paramétricos y el logaritmo no basta. | $x^{(\lambda)} = \frac{x^\lambda - 1}{\lambda} \ (\lambda \neq 0), \ \ln(x) \ (\lambda = 0)$ |
 
 ```python
 from sklearn.preprocessing import StandardScaler, MinMaxScaler
