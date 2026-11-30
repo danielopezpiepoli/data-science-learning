@@ -29,7 +29,8 @@ Este script crea automáticamente la subcarpeta assets/ y genera 3 figuras de al
 
 ### Media Aritmética ($\bar{x}$ / $\mu$)
 * **Qué mide:** El centro de gravedad de los datos (suma de todos los valores dividida entre el total de observaciones).
-* **Cuándo usarla:** Variables continuas aproximadamente simétricas sin valores atípicos extremos.
+* **Cuándo usarla:** Variables cuantitativas continuas aproximadamente simétricas sin valores atípicos extremos.
+* **Cómo interpretarla:** Es el punto de equilibrio de la distribución.
 * **Limitación crítica:** Tiene un *breakdown point* del 0%—un solo *outlier* tendiendo a infinito arrastra la media hacia el infinito.
 
 $$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
@@ -50,7 +51,8 @@ media = np.mean(x)  # 30.0
 ### Mediana ($\tilde{x}$)
 
 * **Qué mide**: El valor central (Percentil 50) que divide la muestra ordenada en dos mitades exactas (50% por debajo, 50% por encima).
-* **Cuándo usarla**: Variables con asimetría fuerte (salarios, precios de vivienda, tiempos de respuesta) o presencia de outliers. Tiene un breakdown point del 50%.
+* **Cuándo usarla**: Variables con asimetría fuerte (salarios, precios de vivienda, tiempos de respuesta) o presencia de outliers.
+* **Cómo interpretarla**: El 50% de las observaciones son menores o iguales a $\tilde{x}$ y el otro 50% son mayores o iguales. Tiene un breakdown point del 50% (es inmune a valores extremos).
 
 $$\tilde{x} = \begin{cases} x_{\left(\frac{n+1}{2}\right)} & \text{si } n \text{ es impar} \\ \frac{1}{2}\left(x_{\left(\frac{n}{2}\right)} + x_{\left(\frac{n}{2}+1\right)}\right) & \text{si } n \text{ es par} \end{cases}$$
 
@@ -68,7 +70,8 @@ mediana = np.median(x)  # 14.0
 ### Moda ($Mo$)
 
 * **Qué mide**: El valor (o categoría) que aparece con mayor frecuencia en el conjunto de datos.
-* **Cuándo usarla**: Variables categóricas nominales, variables discretas o para identificar si una distribución continua es unimodal o multimodal (mezcla de subpoblaciones).
+* **Cuándo usarla**: Variables cualitativas (categóricas) nominales, variables discretas o para identificar si una distribución continua es unimodal o multimodal (mezcla de subpoblaciones).
+* **Cómo interpretarla**: Es el pico más alto en un histograma o gráfico de barras.
 
 ```python
 import scipy.stats as stats
@@ -78,15 +81,55 @@ moda = stats.mode(x, keepdims=True).mode[0]
 
 ---
 
-## 2. Medidas de Dispersión
+## 2. Medidas de Posición (Cuantiles)
+
+* **Para qué sirven**: Ubican la posición relativa de un dato dentro de una distribución ordenada de menor a mayor (si un valor es típico, inusualmente bajo o inusualmente alto).
+* **Cuándo usarlas**: En variables cuantitativas para segmentar poblaciones, construir boxplots o aplicar recortes (clipping).
+* **Tipos principales**:
+    * Cuartiles ($Q_1, Q_2, Q_3$): Dividen los datos ordenados en 4 partes iguales del 25% ($Q_2 = \text{Mediana}$).
+    * Deciles ($D_1, \dots, D_9$): Dividen los datos ordenados en 10 partes iguales del 10%.
+    * Percentiles ($P_1, \dots, P_{99}$): Dividen los datos ordenados en 100 partes iguales del 1%.
+    
+    $$\text{Posición del Percentil } k: \quad L_k = \frac{k}{100}(n + 1)$$
+
+```python
+cuartiles = np.percentile(x, [25, 50, 75])
+deciles = np.percentile(x, np.arange(10, 100, 10))
+p95 = np.percentile(x, 95)
+```
+
+---
+
+## 3. Medidas de Dispersión
+
+### Rango ($R$) y Rango Estandarizado ($R_{\text{est}}$)
+
+* **Para qué sirven**: Miden la amplitud total entre el extremo inferior y el superior de la muestra.
+* **Cuándo usarlos**: Como chequeo rápido de límites mínimos y máximos (detección de errores de captura). Son extremadamente sensibles a outliers.
+
+$$R = x_{\max} - x_{\min}$$
+
+$$R_{\text{est}} = \frac{x_{\max} - x_{\min}}{\frac{x_{\max} + x_{\min}}{2}}$$
+
+```python
+rango = np.ptp(x)  # Peak-to-peak: max(x) - min(x)
+rango_est = rango / ((np.max(x) + np.min(x)) / 2)
+```
+
 
 ### Varianza ($s^2$ / $\sigma^2$)
 
 * **Qué mide**: El promedio de las desviaciones al cuadrado respecto a la media. Al elevar al cuadrado, penaliza exponencialmente los valores alejados del centro.
+* **Para qué sirve**: Mide la dispersión promedio de los datos alrededor de su media, elevando las diferencias al cuadrado para evitar que los signos positivos y negativos se cancelen y para penalizar desviaciones grandes.
+* **Cuándo usarla**: Como insumo matemático fundamental para modelos estadísticos, ANOVA, regresión y análisis de componentes principales (PCA).
 * **Por qué se divide por $n - 1$ (Corrección de Bessel)**: Al calcular la varianza de una muestra usando $\bar{x}$ (en lugar de la verdadera media poblacional $\mu$), se subestima ligeramente la dispersión real. Dividir por $n - 1$ grados de libertad produce un estimador insesgado de $\sigma^2$.
 * **Limitación**: Sus unidades quedan al cuadrado (ej. $\text{min}^2$, $\text{€}^2$), por lo que no se interpreta directamente en la escala del problema.
+* **Cómo interpretarla**: A mayor varianza, más dispersos están los datos. Como está en unidades al cuadrado (ej. $\text{min}^2$
 
-$$s^2 = \frac{1}{n - 1} \sum_{i=1}^{n} (x_i - \bar{x})^2 \qquad \left(\text{Poblacional: } \sigma^2 = \frac{1}{N} \sum_{i=1}^{N} (x_i - \mu)^2\right)$$
+
+$$s^2 = \frac{1}{n - 1} \sum_{i=1}^{n} (x_i - \bar{x})^2$$$$\sigma^2 = \frac{1}{N} \sum_{i=1}^{N} (x_i - \mu)^2 \quad \text{(Poblacional)}$$
+
+$$\sigma^2 = \frac{1}{N} \sum_{i=1}^{N} (x_i - \mu)^2 \quad \text{(Poblacional)}$$
 
 * **Ejemplo manual**: Para $X = [4, 6, 8, 10, 12]$, la media es $\bar{x} = 8$:
 
@@ -100,7 +143,8 @@ var_poblacional = np.var(x_sim, ddof=0)  # 8.0  (divide por N)
 
 ### Desviación Estándar ($s$ / $\sigma$)
 
-* **Qué mide**: La raíz cuadrada de la varianza. Devuelve la dispersión a las mismas unidades originales de la variable.
+* **Qué mide**: La raíz cuadrada de la varianza. 
+* **Para qué sirve**: Devuelve la dispersión a las mismas unidades originales de la variable.
 * **Cuándo usarla**: Junto con la media en distribuciones simétricas.
 * **Regla Empírica (68 - 95 - 99.7)**: Si los datos siguen aproximadamente una distribución Normal:
     * ~68.27% cae dentro de $\bar{x} \pm 1s$
@@ -119,8 +163,10 @@ std_muestral = np.std(x_sim, ddof=1)  # 3.162277...
 
 ### Rango Intercuartílico ($IQR$) y Criterio de Tukey
 
-* **Qué mide**: La amplitud del 50% central de los datos, definido como la diferencia entre el tercer cuartil (Percentil 75) y el primer cuartil (Percentil 25).
-* **Cuándo usarlo**: Siempre que acompañes a la mediana o necesites detectar outliers sin asumir normalidad.
+* **Para qué sirve**: Mide la dispersión del 50% central de los datos y permite detectar outliers de forma robusta sin asumir normalidad.
+Se define como la diferencia entre el tercer cuartil (Percentil 75) y el primer cuartil (Percentil 25).
+* **Cuándo usarlo**: Siempre que acompañes a la mediana o trabajes con variables asimétricas (necesites detectar outliers sin asumir normalidad).
+* **Cómo interpretarlo**: Un $IQR$ estrecho indica alta concentración alrededor de la mediana. En un boxplot, define la altura de la caja y los bigotes límite de Tukey:
 
 $$IQR = Q_3 - Q_1$$
 
@@ -148,8 +194,12 @@ outliers = datos[(datos < lim_inf) | (datos > lim_sup)]  # array([65])
 
 ### Coeficiente de Variación ($CV$)
 
-* **Qué mide**: La relación entre la desviación estándar y la media. Es una medida adimensional (sin unidades) que suele expresarse en porcentaje.
+* **Para qué sirve**: Relativiza la desviación estándar respecto a la media, eliminando las unidades de medida.
 El coeficiente de variación de Pearson (CV) mide la dispersión relativa de un conjunto de datos respecto a su media aritmética, expresada habitualmente como un porcentaje o proporción. Un valor más bajo indica datos más agrupados y una media más representativa; un valor más alto señala mayor heterogeneidad y menor representatividad del promedio.
+* **Cuándo usarlo**: Para comparar la dispersión de variables con distintas unidades (ej. peso en kg vs. estatura en cm) o con medias muy diferentes (las variables con media alta suelen tener desviaciones estándar numéricamente mayores). No usar si $\bar{x} \approx 0$
+* **Cómo interpretarlo**: Indica cuántas veces representa la desviación estándar respecto a la media (ej. $CV = 0.25$ significa que la desviación estándar equivale al 25% de la media).
+
+$$CV = \frac{s}{\lvert \bar{x} \rvert}$$
 
 * **Reglas prácticas de interpretación**:
     * Regla del 30% (0,3): Un CV igual o inferior al 30% suele indicar un conjunto homogéneo donde la media es representativa; por encima del 30% sugiere mayor dispersión y pérdida de representatividad de la media.
@@ -163,9 +213,12 @@ $$CV = \frac{s}{\vert{}\bar{x}\vert{}} \quad \left(\text{o en porcentaje: } CV\%
 * **Ejemplo práctico**:
     * Variable A (Salarios anuales): 
     $\bar{x}_A = 45,000\text{ €}$, $s_A = 9,000\text{ €} \implies CV_A = \frac{9,000}{45,000} = 0.20 \text{ (20\%)}$
+
     * Variable B (Edad empleados): 
     $\bar{x}_B = 30\text{ años}$, $s_B = 9\text{ años} \implies CV_B = \frac{9}{30} = 0.30 \text{ (30\%)}$
+    
     * Aunque el salario tiene una desviación estándar numéricamente gigante, la edad tiene mayor dispersión relativa.
+
 
 ```python
 cv = np.std(datos, ddof=1) / np.abs(np.mean(datos))
@@ -173,11 +226,11 @@ cv = np.std(datos, ddof=1) / np.abs(np.mean(datos))
 
 ---
 
-## 3. Medidas de Forma
+## 4. Medidas de Forma
 
 ### Asimetría (Skewness, $g_1$)
 
-* **Qué mide**: El grado de falta de simetría de una distribución respecto a su media (basado en el tercer momento estandarizado).
+* **Para qué sirve**: Evalúa si los datos se reparten simétricamente a ambos lados de la media o si existe una cola alargada hacia un extremo.
 * **Cuándo usarla**: Para decidir si necesitas aplicar una transformación (como $\log(x)$, $\sqrt{x}$ o Box-Cox) antes de entrenar modelos lineales o redes neuronales, o para elegir entre media y mediana.
 * **Regla práctica de interpretación**:
     * $\vert{}g_1\vert{} < 0.5$: Aproximadamente simétrica ($\text{Media} \approx \text{Mediana}$).
@@ -196,7 +249,8 @@ skew = stats.skew(datos, bias=False)  # bias=False aplica corrección muestral
 
 ### Exceso de Curtosis (Excess Kurtosis, $g_2$)
 
-* **Qué mide**: El peso de las colas y la propensión a producir eventos extremos en comparación con una distribución Normal (basado en el cuarto momento estandarizado).
+* **Para qué sirve**: Mide la concentración de datos en el centro y el peso de las colas (propensión a generar outliers) respecto a una distribución Normal (cuya curtosis bruta es 3).
+* **Cuándo usarla**: En análisis de riesgo, finanzas y diagnóstico de residuos para detectar colas pesadas.
 * **Nota importante**: La curtosis bruta de una distribución Normal es $3$. Por convención (curtosis de Fisher), se resta $3$ para que la Normal sea el punto de referencia en $0$:
     * $g_2 \approx 0$ (Mesocúrtica): Colas equivalentes a la distribución Normal.
     * $g_2 > 0$ (Leptocúrtica): Pico central estrecho y colas pesadas (fat tails). Alta probabilidad de outliers extremos (ej. retornos diarios de bolsa, crisis financieras).
@@ -210,22 +264,62 @@ excess_kurt = stats.kurtosis(datos, fisher=True, bias=False)  # fisher=True rest
 
 ---
 
+## 5. Escalado y Transformaciones
+
+![Transformaciones y Escalado](assets/transformaciones_escalado.png)
+
+|Técnica|Para qué sirve|Cuándo usarla|Fórmula|
+|:---|:---|:---|:---|
+|**Tipificación (Z-score)**|Centra la variable en μ=0 y σ=1 (indica a cuántas desviaciones estándar está cada dato de la media). No cambia la forma de la distribución.|Antes de algoritmos basados en distancias o gradientes (KNN, SVM, PCA, Regresión regularizada)."|$z_i = \frac{x_i - \bar{x}}{s}$|
+|**Escalado Min-Max**|Re-escala todos los valores linealmente al rango fijo [0,1]. Muy sensible a outliers.|Redes neuronales, procesamiento de imágenes o variables acotadas sin valores atípicos extremos.|$x'_i = \frac{x_i - x_{\min}}{x_{\max} - x_{\min}}$|
+|**Clipping (Recorte)**|Limita los valores extremos fijando un suelo y un techo (ej. Percentil 1 y Percentil 99).|Cuando hay outliers reales que distorsionan el entrenamiento pero no quieres eliminar las filas.|$x'_i = \min(\max(x_i, P_{01}), P_{99})$|
+|**Logarítmica (log)**|Comprime la cola derecha de distribuciones exponenciales o muy sesgadas positivamente.|"Salarios, precios, conteos, poblaciones (x>0).|$x'_i = \ln(x_i)$|
+|**Box-Cox**|Encuentra automáticamente el exponente λ óptimo para acercar una variable positiva (x>0) lo máximo posible a una Normal.|Cuando necesitas cumplir normalidad en modelos paramétricos y el logaritmo no basta.|$x_i^{(\lambda)} = \begin{cases} \frac{x_i^\lambda - 1}{\lambda} & \lambda \neq 0 \\\\ \ln(x_i) & \lambda = 0 \end{cases}$|
+
+```python
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+
+# 1. Z-score (Tipificación)
+z_scores = (datos - np.mean(datos)) / np.std(datos, ddof=1)
+
+# 2. Clipping por percentiles 5 y 95
+p05, p95 = np.percentile(datos, [5, 95])
+datos_clipped = np.clip(datos, p05, p95)
+
+# 3. Transformación Box-Cox (requiere valores estrictamente positivos > 0)
+datos_boxcox, lambda_optimo = stats.boxcox(datos)
+```
+---
+
 ## ⚡ Resumen de Comandos en Pandas (`df.describe()` Extendido)
 Cuando haces análisis exploratorio de datos (EDA) en un DataFrame real, puedes obtener todas estas métricas de golpe con una función auxiliar:
 
 ```python
+import numpy as np
 import pandas as pd
 import scipy.stats as stats
 
 
 def resumen_descriptivo(df: pd.DataFrame) -> pd.DataFrame:
     num_df = df.select_dtypes(include="number")
+    min_val = num_df.min()
+    max_val = num_df.max()
+    rango = max_val - min_val
+
     resumen = pd.DataFrame({
         "n": num_df.count(),
         "media": num_df.mean(),
         "mediana": num_df.median(),
-        "std": num_df.std(ddof=1),
+        "moda": num_df.apply(lambda s: stats.mode(s.dropna(), keepdims=True).mode[0]),
+        "min": min_val,
+        "q1_25%": num_df.quantile(0.25),
+        "q3_75%": num_df.quantile(0.75),
+        "p95": num_df.quantile(0.95),
+        "max": max_val,
+        "rango": rango,
+        "rango_est": rango / ((max_val + min_val) / 2),
         "var": num_df.var(ddof=1),
+        "std": num_df.std(ddof=1),
         "iqr": num_df.quantile(0.75) - num_df.quantile(0.25),
         "cv": num_df.std(ddof=1) / num_df.mean().abs(),
         "skewness": num_df.apply(lambda s: stats.skew(s.dropna(), bias=False)),
@@ -234,4 +328,14 @@ def resumen_descriptivo(df: pd.DataFrame) -> pd.DataFrame:
         ),
     })
     return resumen.round(3)
+```
+
+---
+
+## 🎨 Regenerar Visualizaciones
+
+Para generar o actualizar las imágenes de la carpeta `assets/`, ejecuta desde la raíz del repositorio:
+
+```bash
+python cheatsheets/01_estadistica_descriptiva/plots.py
 ```

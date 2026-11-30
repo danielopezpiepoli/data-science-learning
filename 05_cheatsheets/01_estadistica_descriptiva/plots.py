@@ -279,8 +279,40 @@ def plot_asimetria_y_curtosis():
     plt.close()
 
 
+def plot_transformaciones():
+    np.random.seed(123)
+    raw = np.random.exponential(scale=2.0, size=1000) + 0.5
+    log_t = np.log(raw)
+    boxcox_t, lam = stats.boxcox(raw)
+    z_t = (raw - np.mean(raw)) / np.std(raw, ddof=1)
+
+    fig, axes = plt.subplots(1, 4, figsize=(14, 3.8))
+    fig.suptitle(
+        "Efecto de las Transformaciones y Escalado sobre una Variable Asimétrica",
+        fontsize=12.5,
+        fontweight="bold",
+    )
+
+    series = [
+        (raw, "Original (Exponencial)\nSesgada a la derecha", "#E63946"),
+        (z_t, "Z-Score (Tipificación)\nμ = 0, σ = 1 (misma forma)", "#F4A261"),
+        (log_t, "Transformación Log\nComprime cola derecha", "#4A90E2"),
+        (boxcox_t, f"Box-Cox (λ = {lam:.2f})\nAproxima Normalidad", "#2A9D8F"),
+    ]
+
+    for ax, (arr, title, color) in zip(axes, series):
+        ax.hist(arr, bins=30, density=True, color=color, alpha=0.65, edgecolor="white")
+        ax.set_title(title, fontsize=9.5, fontweight="bold")
+        ax.set_yticks([])
+
+    plt.tight_layout(rect=[0, 0, 1, 0.90])
+    plt.savefig(ASSETS_DIR / "transformaciones_escalado.png", dpi=150)
+    plt.close()
+
+
 if __name__ == "__main__":
     plot_tendencia_y_dispersion()
     plot_regla_empirica_y_tukey()
     plot_asimetria_y_curtosis()
+    plot_transformaciones()
     print(f"Gráficos generados correctamente en: {ASSETS_DIR}")
