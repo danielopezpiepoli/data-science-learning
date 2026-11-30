@@ -58,7 +58,8 @@ $$\tilde{x} = \begin{cases} x_{\left(\frac{n+1}{2}\right)} & \text{si } n \text{
 
 $$\tilde{x} = x_{(3)} = 14 \text{ min}$$
 
-    *(Mucho más representativo del tiempo típico de atención que los 30 min de la media).*
+  *(Mucho más representativo del tiempo típico de atención que los 30 min de la media).*
+
 
 ```python
 mediana = np.median(x)  # 14.0
@@ -127,8 +128,8 @@ $$IQR = Q_3 - Q_1$$
 
 $$\text{Límite Inferior} = Q_1 - 1.5 \times IQR \qquad \vert{} \qquad \text{Límite Superior} = Q_3 + 1.5 \times IQR$$
 
+  *(Todo punto fuera de estos límites se considera un outlier moderado; fuera de $3 \times IQR$ se considera un outlier extremo).*
 
-    *(Todo punto fuera de estos límites se considera un outlier moderado; fuera de $3 \times IQR$ se considera un outlier extremo).*
 
 * **Ejemplo manual**: Dataset ordenado $X = [10, 12, 14, 15, 18, 20, 22, 65]$:
     * $Q_1 = 13.0$, $Q_3 = 20.5 \implies IQR = 20.5 - 13.0 = 7.5$
@@ -148,14 +149,22 @@ outliers = datos[(datos < lim_inf) | (datos > lim_sup)]  # array([65])
 ### Coeficiente de Variación ($CV$)
 
 * **Qué mide**: La relación entre la desviación estándar y la media. Es una medida adimensional (sin unidades) que suele expresarse en porcentaje.
+El coeficiente de variación de Pearson (CV) mide la dispersión relativa de un conjunto de datos respecto a su media aritmética, expresada habitualmente como un porcentaje o proporción. Un valor más bajo indica datos más agrupados y una media más representativa; un valor más alto señala mayor heterogeneidad y menor representatividad del promedio.
+
+* **Reglas prácticas de interpretación**:
+    * Regla del 30% (0,3): Un CV igual o inferior al 30% suele indicar un conjunto homogéneo donde la media es representativa; por encima del 30% sugiere mayor dispersión y pérdida de representatividad de la media.
+    * Cercano a 0: Los valores están muy concentrados alrededor de la media (baja variabilidad).
+    * Cercano o superior a 1 (100%): La dispersión es elevada en relación con el promedio y la media pierde utilidad como resumen central.
 * **Cuándo usarlo**: Para comparar la dispersión relativa de dos variables medidas en distintas unidades (ej. peso en kg vs. estatura en cm) o con órdenes de magnitud muy diferentes (ej. volatilidad del precio de una acción de 10 € frente a una de 1,000 €).
 * **Precaución**: No lo uses si la media es cercana a $0$ (el cociente explota) ni en escalas de intervalo con cero arbitrario (como grados Celsius).
 
 $$CV = \frac{s}{\vert{}\bar{x}\vert{}} \quad \left(\text{o en porcentaje: } CV\% = \frac{s}{\vert{}\bar{x}\vert{}} \times 100\right)$$
 
 * **Ejemplo práctico**:
-    * Variable A (Salarios anuales): $\bar{x}_A = 45,000\text{ €}$, $s_A = 9,000\text{ €} \implies CV_A = \frac{9,000}{45,000} = 0.20 \text{ (20\%)}$
-    * Variable B (Edad empleados): $\bar{x}_B = 30\text{ años}$, $s_B = 9\text{ años} \implies CV_B = \frac{9}{30} = 0.30 \text{ (30\%)}$
+    * Variable A (Salarios anuales): 
+    $\bar{x}_A = 45,000\text{ €}$, $s_A = 9,000\text{ €} \implies CV_A = \frac{9,000}{45,000} = 0.20 \text{ (20\%)}$
+    * Variable B (Edad empleados): 
+    $\bar{x}_B = 30\text{ años}$, $s_B = 9\text{ años} \implies CV_B = \frac{9}{30} = 0.30 \text{ (30\%)}$
     * Aunque el salario tiene una desviación estándar numéricamente gigante, la edad tiene mayor dispersión relativa.
 
 ```python
