@@ -5,10 +5,11 @@ Guía de referencia rápida para resumir, medir la dispersión, detectar *outlie
 ---
 
 ## Script de visualizaciones: `cheatsheets/01_estadistica_descriptiva/plots.py`
-Este script crea automáticamente la subcarpeta assets/ y genera 3 figuras de alta resolución que ilustran cada sección del documento:
+Este script crea automáticamente la subcarpeta assets/ y genera 4 figuras de alta resolución que ilustran cada sección del documento:
 1. `tendencia_dispersion.png`: Comparación entre una distribución simétrica y una asimétrica con outliers (mostrando Media, Mediana, $\pm 1s$, $IQR$ y valores atípicos).
 2. `regla_empirica_iqr.png`: Anatomía de la regla empírica ($68\% - 95\% - 99.7\%$) frente a la detección no paramétrica de outliers de Tukey ($Q_1 - 1.5 \cdot IQR$ y $Q_3 + 1.5 \cdot IQR$).
 3. `asimetria_curtosis.png`: Comparación visual de asimetría positiva/negativa y tipos de curtosis (leptocúrtica, mesocúrtica y platicúrtica).
+4. `transformaciones_escalado.png`: Efecto visual sobre una variable asimétrica al aplicar tipificación (*Z-score*), transformación logarítmica y Box-Cox frente a los datos originales. 
 
 ---
 
@@ -21,11 +22,11 @@ Este script crea automáticamente la subcarpeta assets/ y genera 3 figuras de al
 | **Variables categóricas o discretas** | Moda | Entropía / Frecuencias | Categorías raras ($< 1\%$) | La media y la mediana no tienen sentido sobre etiquetas nominales. |
 | **Comparar variables en distintas escalas** | — | Coeficiente de Variación ($CV$) | — | Elimina las unidades (ej. comparar dispersión de salarios en € vs. edad). |
 
-![Tendencia Central y Dispersión](assets/tendencia_dispersion.png)
-
 ---
 
 ## 1. Medidas de Tendencia Central
+
+![Tendencia Central y Dispersión](assets/tendencia_dispersion.png)
 
 ### Media Aritmética ($\bar{x}$ / $\mu$)
 * **Qué mide:** El centro de gravedad de los datos (suma de todos los valores dividida entre el total de observaciones).
@@ -101,6 +102,8 @@ p95 = np.percentile(x, 95)
 ---
 
 ## 3. Medidas de Dispersión
+
+![Regla Empírica vs Criterio de Tukey](assets/regla_empirica_iqr.png)
 
 ### Rango ($R$) y Rango Estandarizado ($R_{\text{est}}$)
 
@@ -216,6 +219,8 @@ cv = np.std(datos, ddof=1) / np.abs(np.mean(datos))
 ---
 
 ## 4. Medidas de Forma
+
+![Asimetría y Curtosis](assets/asimetria_curtosis.png)
 
 ### Asimetría (Skewness, $g_1$)
 
