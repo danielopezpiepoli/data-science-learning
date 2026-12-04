@@ -29,7 +29,7 @@ Este script crea automáticamente la subcarpeta `assets/` y genera 4 figuras de 
 
 ## 1. Población, Muestra y Tipos de Muestreo
 
-- **Para qué sirve**: Definir cómo extraer un subconjunto representativo ($n$) de una población ($N$) para que las conclusiones estadísticamente válidas se puedan generalizar sin sesgos.
+- **Para qué sirve**: Definir cómo extraer un subconjunto representativo ($n$) de una población ($N$) para estimar parámetros desconocidos ($\mu, \sigma, p$) mediante estadísticos muestrales ($\bar{x}, s, \hat{p}$), de manera que  las conclusiones estadísticamente válidas se puedan generalizar sin sesgos.
 - **Cuándo usarlo**: En encuestas, diseño de experimentos (A/B testing), validación cruzada en Machine Learning y auditorías de calidad de datos.
 - **Cómo interpretarlo y a qué conclusión llegar**:
   - **Muestreo Probabilístico:** Todos los individuos tienen una probabilidad conocida ($> 0$) de ser elegidos. Es el **único** que permite calcular errores estándar e intervalos de confianza válidos.
@@ -42,29 +42,43 @@ Este script crea automáticamente la subcarpeta `assets/` y genera 4 figuras de 
 | **Probabilístico** | **Estratificado** | Se divide la población en subgrupos homogéneos (*estratos*, ej. país, plan) y se muestrea dentro de cada uno. | Cuando hay subgrupos minoritarios importantes o clases desbalanceadas (`stratify=y` en ML). |
 | **Probabilístico** | **Por Conglomerados (Clústeres)** | Se seleccionan aleatoriamente grupos naturales completos (ej. ciudades, sucursales) y se mide a todos dentro. | Poblaciones muy dispersas geográficamente donde muestrear individuos sueltos es muy caro. |
 | **No Probabilístico** | **Conveniencia / Bola de Nieve** | Se captan sujetos accesibles o referidos por otros participantes. | Poblaciones ocultas o difíciles de contactar; alto riesgo de sesgo. |
+| **No Probabilístico** | **Por Cuotas** | Se fijan cuotas por subgrupo (ej. 50% hombres, 50% mujeres), pero la selección dentro de cada cuota no es aleatoria. | Estudios de mercado rápidos cuando no existe un marco muestral completo. |
 
-- **Advertencia crítica en Data Science (Data Leakage)**: Al dividir en `train` y `test`, cualquier imputación o escalado (`StandardScaler`) debe ajustarse **exclusivamente** sobre la muestra de entrenamiento (`train`) y aplicarse después a `test`.
+- **Sesgos críticos en Data Science**:
+  - **Sesgo de selección:** La muestra no refleja a la población real (ej. entrenar un modelo de crédito solo con clientes aprobados).
+  - **Sesgo de supervivencia (*Survivorship Bias*):** Analizar únicamente los casos que "sobrevivieron" a un filtro e ignorar los que fallaron (ej. estudiar empresas exitosas sin incluir las que quebraron, o analizar usuarios activos ignorando los que hicieron *churn*).
+  - **Fuga de datos (*Data Leakage*):** Ajustar imputaciones o escaladores (`StandardScaler`) antes de dividir en `train` y `test`, filtrando información del futuro hacia el entrenamiento.
+
+- **Ejemplo manual (Muestreo Estratificado Proporcional)**: Tienes una base de $N = 10,000$ clientes repartidos en **Básico** ($7,000$), **Pro** ($2,500$) y **Enterprise** ($500$), y necesitas una muestra representativa de $n = 200$:
+  - **Fracción de muestreo:** $f = \frac{n}{N} = \frac{200}{10,000} = 0.02$ ($2\%$ de cada estrato).
+  - **Asignación por estrato:** $\text{Básico} = 7,000 \times 0.02 = 140$, $\text{Pro} = 2,500 \times 0.02 = 50$, $\text{Enterprise} = 500 \times 0.02 = 10$.
+  - **Conclusión práctica:** Un sorteo simple podría dejar fuera por azar al segmento Enterprise ($5\%$ del total). Al estratificar, aseguras representación exacta ($140 + 50 + 10 = 200$) y reduces la varianza del estimador.
 
 ```python
 import numpy as np
 from sklearn.model_selection import train_test_split
 
-# Muestreo estratificado para preservar la proporción de clases (ej. 10% fraude)
-X = np.arange(1000).reshape(-1, 1)
-y = np.array([0] * 900 + [1] * 100)
+# Muestreo estratificado para preservar la proporción de clases (70% Básico, 25% Pro, 5% Enterprise)
+X = np.arange(10_000).reshape(-1, 1)
+y = np.array(["Basico"] * 7_000 + ["Pro"] * 2_500 + ["Enterprise"] * 500)
 
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.20, stratify=y, random_state=42
+    X, y, test_size=0.02, stratify=y, random_state=42
 )
-# Tanto y_train como y_test mantienen exactamente un 10.0% de clase 1
+# y_test contiene exactamente 140 Basico, 50 Pro y 10 Enterprise
 ```
 
 ---
 
 ## 2. Probabilidad Condicional y Teorema de Bayes
 
-* **Para qué sirve**: Calcula la probabilidad de que ocurra una hipótesis $A$ dado que ya observamos una evidencia $B$.
+- **Para qué sirve**: Calcula la probabilidad de que ocurra una hipótesis $A$ dado que ya observamos una evidencia $B$ (actualizando nuestra creencia previa a medida que llega nueva información).
 * **Cuándo usarlo**: En sistemas de detección de fraude, filtros de spam, diagnóstico médico, clasificación probabilística (Naive Bayes) y evaluación de métricas de modelos desbalanceados.
+- **Axiomas y reglas básicas**:
+  - **Rango y certeza:** $0 \le P(A) \le 1$, donde $P(\Omega) = 1$ (evento seguro) y $P(\emptyset) = 0$ (evento imposible).
+  - **Complemento:** $P(A^c) = 1 - P(A)$.
+  - **Regla de la suma (Unión):** $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+  - **Probabilidad condicional:** $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ con $P(B) > 0$.
 * **Cómo interpretarlo y a qué conclusión llegar**:
     * Independencia: Dos eventos son independientes si $P(A \cap B) = P(A) \cdot P(B)$ (saber que ocurrió $B$ no cambia la probabilidad de $A$).
     * La trampa de la Tasa Base (Base-Rate Fallacy): Cuando un evento es muy raro (prevalencia $P(A)$ baja), incluso una prueba con 99% de sensibilidad generará una gran cantidad de falsos positivos, haciendo que $P(A \mid B)$ sea mucho menor de lo que dicta la intuición.
@@ -73,24 +87,51 @@ $$P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}$$
 
 $$\text{Ley de Probabilidad Total:} \qquad P(B) = P(B \mid A)P(A) + P(B \mid A^c)P(A^c)$$
 
-* **Ejemplo manual (Detección de fraude en transacciones)**:
+- **Ejemplo manual (Detección de fraude a partir de conteos reales)**:
+  Supón que analizas un registro histórico de **$N = 10,000$ transacciones** evaluadas por el sistema de alertas, donde los datos llegan organizados en esta matriz de frecuencias:
 
-    * Tasa base (prevalencia): Solo el $1\%$ de las transacciones son fraudulentas: $P(F) = 0.01 \implies P(F^c) = 0.99$.
-    * Sensibilidad del modelo: Si hay fraude, la alerta salta el $95\%$ de las veces: $P(\text{Alerta} \mid F) = 0.95$.
-    * Tasa de falsos positivos: Si es legítima, la alerta salta por error el $5\%$ de las veces: $P(\text{Alerta} \mid F^c) = 0.05$.
-    * Pregunta: Si salta una alerta, ¿cuál es la probabilidad real de que sea fraude, $P(F \mid \text{Alerta})$?
+  | Estado Real \ Predicción | Alerta Activada ($\text{Alerta}$) | Sin Alerta ($\text{No Alerta}$) | Total Real |
+  | :--- | :---: | :---: | :---: |
+  | **Fraude ($F$)** | $95$ *(Verdaderos Positivos)* | $5$ *(Falsos Negativos)* | **$100$** |
+  | **Legítima ($F^c$)** | $495$ *(Falsos Positivos)* | $9,405$ *(Verdaderos Negativos)* | **$9,900$** |
+  | **Total Alertas** | **$590$** | **$9,410$** | **$10,000$** |
+
+  1. **Extracción de probabilidades desde los datos:**
+     - **Tasa base (prevalencia):** $P(F) = \frac{100}{10,000} = 0.01 \implies P(F^c) = \frac{9,900}{10,000} = 0.99$. 
+        $\rightarrow$ Solo el $1\%$ de las transacciones son fraudulentas.
+     - **Sensibilidad (Recall):** $P(\text{Alerta} \mid F) = \frac{95}{100} = 0.95$.
+        $\rightarrow$ Si hay fraude, la alerta salta el $95\%$ de las veces.
+     - **Especificidad y Falsos Positivos:** La especificidad es $P(\text{No Alerta} \mid F^c) = \frac{9,405}{9,900} = 0.95$, por lo que la tasa de falsos positivos es $P(\text{Alerta} \mid F^c) = \frac{495}{9,900} = 0.05$.
+        $\rightarrow$ Si es legítima, la alerta salta por error el $5\%$ de las veces.
+
+  2. **Aplicación del Teorema de Bayes** (¿si salta una alerta, cuál es la probabilidad real de fraude, $P(F \mid \text{Alerta})$?):
 
 $$P(\text{Alerta}) = (0.95 \times 0.01) + (0.05 \times 0.99) = 0.0095 + 0.0495 = 0.0590$$
 
 $$P(F \mid \text{Alerta}) = \frac{0.0095}{0.0590} \approx 0.1610 \quad (16.1\%)$$
 
-* **Conclusión práctica**: Aunque el detector tiene un $95\%$ de sensibilidad y especificidad, el $83.9\%$ de las alertas serán falsas alarmas debido a que el fraude real es muy poco frecuente ($1\%$). Nunca evalúes un clasificador desbalanceado sin considerar la tasa base.
+  *(Observa que en la tabla se ve al instante sin fórmulas: de las $590$ alertas que saltaron en total, solo $95$ eran fraude real $\rightarrow \frac{95}{590} = 16.1\%$)*.
+
+- **Conclusión práctica**: Aunque el detector tiene un $95\%$ de sensibilidad y un $95\%$ de especificidad, el **$83.9\%$ de las alertas ($495$ de $590$) serán falsas alarmas** debido a que el fraude real es muy poco frecuente ($1\%$). Nunca evalúes un clasificador desbalanceado usando solo *accuracy*; revisa siempre la precisión (*precision*) y el *PR-AUC*.
+
+
 
 ```python
-p_f = 0.01
-p_alerta_dado_f = 0.95
-p_alerta_dado_no_f = 0.05
+import pandas as pd
 
+# 1. Datos crudos tal como llegan de una matriz de confusión / histórico
+datos = pd.DataFrame(
+    {"Alerta": [95, 495], "Sin_Alerta": [5, 9405]},
+    index=["Fraude", "Legitima"],
+)
+total = datos.values.sum()
+
+# 2. Probabilidades empíricas
+p_f = datos.loc["Fraude"].sum() / total                         # 0.01
+p_alerta_dado_f = datos.loc["Fraude", "Alerta"] / datos.loc["Fraude"].sum()       # 0.95
+p_alerta_dado_no_f = datos.loc["Legitima", "Alerta"] / datos.loc["Legitima"].sum() # 0.05
+
+# 3. Teorema de Bayes (Precision del detector)
 p_alerta = p_alerta_dado_f * p_f + p_alerta_dado_no_f * (1 - p_f)
 p_f_dado_alerta = (p_alerta_dado_f * p_f) / p_alerta  # 0.1610169...
 ```
