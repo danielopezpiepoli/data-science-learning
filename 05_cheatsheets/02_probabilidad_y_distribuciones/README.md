@@ -110,7 +110,7 @@ $$P(\text{Alerta}) = (0.95 \times 0.01) + (0.05 \times 0.99) = 0.0095 + 0.0495 =
 
 $$P(F \mid \text{Alerta}) = \frac{0.0095}{0.0590} \approx 0.1610 \quad (16.1\%)$$
 
-  *(Observa que en la tabla se ve al instante sin fórmulas: de las $590$ alertas que saltaron en total, solo $95$ eran fraude real $\rightarrow \frac{95}{590} = 16.1\%$)*.
+  *(Observa que en la tabla se ve al instante sin fórmulas: de las $590$ alertas que saltaron en total, solo $95$ eran fraude real $\rightarrow \frac{95}{590} = 16.1\%$ )*.
 
 - **Conclusión práctica**: Aunque el detector tiene un $95\%$ de sensibilidad y un $95\%$ de especificidad, el **$83.9\%$ de las alertas ($495$ de $590$) serán falsas alarmas** debido a que el fraude real es muy poco frecuente ($1\%$). Nunca evalúes un clasificador desbalanceado usando solo *accuracy*; revisa siempre la precisión (*precision*) y el *PR-AUC*.
 
