@@ -81,19 +81,19 @@ X_train, X_test, y_train, y_test = train_test_split(
   - **Regla de la suma (Unión):** $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
   - **Probabilidad condicional:** $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ con $P(B) > 0$.
 
-- **Cómo leer la notación (Leyenda rápida con un dado de 6 caras, $\Omega = \{1, 2, 3, 4, 5, 6\}$)**:
-  - $\Omega$ y $\emptyset$: **Espacio muestral** (todos los resultados posibles: $\{1, 2, 3, 4, 5, 6\}$) y **conjunto vacío** (ningún resultado posible, ej. sacar un $7$).
+- **Cómo leer la notación (Leyenda rápida con un dado de 6 caras, $\Omega = \lbrace 1, 2, 3, 4, 5, 6 \rbrace$)**:
+  - $\Omega$ y $\emptyset$: **Espacio muestral** (todos los resultados posibles: $\lbrace 1, 2, 3, 4, 5, 6 \rbrace$) y **conjunto vacío** (ningún resultado posible, ej. sacar un $7$).
   - $P(A)$: Probabilidad de que ocurra el evento $A$.
-    - *Ejemplo*: Sea $A$ sacar número par $\{2, 4, 6\} \implies P(A) = \frac{3}{6} = 0.50$.
-  - $P(A^c)$ (o $P(\bar{A})$ ): Probabilidad del **complemento** de $A$ (que **no** ocurra $A$).
-    - *Ejemplo*: Que no salga par (es decir, sacar impar $\{1, 3, 5\}$) $\implies P(A^c) = 1 - 0.50 = 0.50$.
+    - *Ejemplo*: Sea $A$ sacar número par $\lbrace 2, 4, 6 \rbrace \implies P(A) = \frac{3}{6} = 0.50$.
+  - $P(A^c)$ (o $P(\bar{A})$): Probabilidad del **complemento** de $A$ (que **no** ocurra $A$).
+    - *Ejemplo*: Que no salga par (es decir, sacar impar $\lbrace 1, 3, 5 \rbrace$) $\implies P(A^c) = 1 - 0.50 = 0.50$.
   - $P(A \cap B)$: Probabilidad de la **intersección** (un solo escenario: que ocurran $A$ **y** $B$ simultáneamente).
-    - *Ejemplo*: Con $A = \{2, 4, 6\}$ (par) y $B = \{4, 5, 6\}$ (mayor que 3), solo sirven los números que cumplen **ambas** condiciones a la vez: $A \cap B = \{4, 6\} \implies P(A \cap B) = \frac{2}{6} \approx 0.333$.
+    - *Ejemplo*: Con $A = \lbrace 2, 4, 6 \rbrace$ (par) y $B = \lbrace 4, 5, 6 \rbrace$ (mayor que 3), solo sirven los números que cumplen **ambas** condiciones a la vez: $A \cap B = \lbrace 4, 6 \rbrace \implies P(A \cap B) = \frac{2}{6} \approx 0.333$.
   - $P(A \cup B)$: Probabilidad de la **unión** (tres escenarios posibles: que ocurra solo $A$, **o** solo $B$, **o** ambos a la vez).
-    - *Ejemplo*: Sirven los solo pares $\{2\}$, los solo mayores que 3 $\{5\}$, y los que cumplen ambas $\{4, 6\}$: $A \cup B = \{2, 4, 5, 6\} \implies P(A \cup B) = \frac{4}{6} \approx 0.667$.
+    - *Ejemplo*: Sirven los solo pares $\lbrace 2 \rbrace$, los solo mayores que 3 $\lbrace 5 \rbrace$, y los que cumplen ambas $\lbrace 4, 6 \rbrace$: $A \cup B = \lbrace 2, 4, 5, 6 \rbrace \implies P(A \cup B) = \frac{4}{6} \approx 0.667$.
     > Observa cómo verifica la regla de la suma: $P(A) + P(B) - P(A \cap B) = \frac{3}{6} + \frac{3}{6} - \frac{2}{6} = \frac{4}{6}$
   - $P(A \mid B)$: Probabilidad **condicional** de que ocurra $A$ **dado que** (sabiendo que) ya ocurrió $B$.
-    - *Ejemplo*: Sabiendo que salió mayor que 3 (nuestro universo se reduce a $B = \{4, 5, 6\}$, solo 3 casos posibles), ¿cuál es la probabilidad de que además sea par ($\{4, 6\}$)? $\implies P(A \mid B) = \frac{2}{3} \approx 0.667$.
+    - *Ejemplo*: Sabiendo que salió mayor que 3 (nuestro universo se reduce a $B = \lbrace 4, 5, 6 \rbrace$, solo 3 casos posibles), ¿cuál es la probabilidad de que además sea par ($\lbrace 4, 6 \rbrace$)? $\implies P(A \mid B) = \frac{2}{3} \approx 0.667$.
 
 * **Cómo interpretarlo y a qué conclusión llegar**:
     * Independencia: Dos eventos son independientes si $P(A \cap B) = P(A) \cdot P(B)$ (saber que ocurrió $B$ no cambia la probabilidad de $A$).
