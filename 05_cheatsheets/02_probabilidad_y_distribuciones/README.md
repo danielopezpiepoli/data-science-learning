@@ -49,23 +49,52 @@ Este script crea automáticamente la subcarpeta `assets/` y genera 4 figuras de 
   - **Sesgo de supervivencia (*Survivorship Bias*):** Analizar únicamente los casos que "sobrevivieron" a un filtro e ignorar los que fallaron (ej. estudiar empresas exitosas sin incluir las que quebraron, o analizar usuarios activos ignorando los que hicieron *churn*).
   - **Fuga de datos (*Data Leakage*):** Ajustar imputaciones o escaladores (`StandardScaler`) antes de dividir en `train` y `test`, filtrando información del futuro hacia el entrenamiento.
 
-- **Ejemplo manual (Muestreo Estratificado Proporcional)**: Tienes una base de $N = 10,000$ clientes repartidos en **Básico** ($7,000$), **Pro** ($2,500$) y **Enterprise** ($500$), y necesitas una muestra representativa de $n = 200$:
-  - **Fracción de muestreo:** $f = \frac{n}{N} = \frac{200}{10,000} = 0.02$ ($2\%$ de cada estrato).
-  - **Asignación por estrato:** $\text{Básico} = 7,000 \times 0.02 = 140$, $\text{Pro} = 2,500 \times 0.02 = 50$, $\text{Enterprise} = 500 \times 0.02 = 10$.
-  - **Conclusión práctica:** Un sorteo simple podría dejar fuera por azar al segmento Enterprise ($5\%$ del total). Al estratificar, aseguras representación exacta ($140 + 50 + 10 = 200$) y reduces la varianza del estimador.
+- **Ejemplos manuales (sobre una base de $N = 10,000$ clientes para extraer $n = 200$)**:
+  - **Aleatorio Simple (MAS):** Se asigna un número del $1$ al $10,000$ a cada cliente y se sortean $200$ números sin reemplazo (cada cliente tiene probabilidad $\frac{200}{10,000} = 0.02$).
+  - **Sistemático:** Se calcula el salto $k = \frac{N}{n} = \frac{10,000}{200} = 50$. Se sortea un inicio aleatorio entre $1$ y $50$ (ej. $r = 17$) y se seleccionan los registros $17, 67, 117, 167, \dots$ hasta completar $200$.
+  - **Estratificado Proporcional:** La base se divide en **Básico** ($7,000$), **Pro** ($2,500$) y **Enterprise** ($500$). Aplicando la fracción $f = \frac{200}{10,000} = 0.02$ a cada estrato:
+    - $\text{Básico} = 7,000 \times 0.02 = 140$, $\text{Pro} = 2,500 \times 0.02 = 50$, $\text{Enterprise} = 500 \times 0.02 = 10$.
+  - **Por Conglomerados (Clústeres):** Si los $10,000$ clientes están repartidos en $100$ sucursales de $100$ clientes cada una, se sortean $2$ sucursales al azar y se encuesta a **todos** los clientes dentro de esas $2$ sucursales ($2 \times 100 = 200$).
+  - **Conclusión práctica:** Un sorteo simple puede dejar fuera por azar al segmento Enterprise (5% del total). Al estratificar, aseguras representación exacta ($140 + 50 + 10 = 200$) y reduces la varianza del estimador.
 
 ```python
 import numpy as np
+import pandas as pd
 from sklearn.model_selection import train_test_split
 
-# Muestreo estratificado para preservar la proporción de clases (70% Básico, 25% Pro, 5% Enterprise)
-X = np.arange(10_000).reshape(-1, 1)
-y = np.array(["Basico"] * 7_000 + ["Pro"] * 2_500 + ["Enterprise"] * 500)
+rng = np.random.default_rng(42)
 
+# Base simulada de N = 10,000 clientes con estrato (plan) y conglomerado (sucursal)
+df = pd.DataFrame({
+    "id_cliente": np.arange(1, 10_001),
+    "plan": ["Basico"] * 7_000 + ["Pro"] * 2_500 + ["Enterprise"] * 500,
+    "sucursal": rng.integers(1, 101, size=10_000),  # 100 sucursales con 10.000 enteros aleatorios entre 1 y 100
+})
+n = 200
+
+# 1. Muestreo Aleatorio Simple (MAS)
+muestra_mas = df.sample(n=n, replace=False, random_state=42)
+
+# 2. Muestreo Sistemático (salto k = N / n)
+k = len(df) // n  # 10000 // 200 = 50 (división entera)
+inicio = rng.integers(0, k) # un número aleatorio entre 0 y 49
+muestra_sistematica = df.iloc[inicio::k].head(n)  # slicing de Python ([start : stop : step]) -> ej: [17 (ej de numero aleatorio inicial) : 200 (no pasar de n=200 registros) : 50 (ej de k)]
+
+# 3. Muestreo Estratificado Proporcional (exactamente 140 Basico, 50 Pro, 10 Enterprise)
+fraccion = n / len(df)  # 200 / 10000 = 0.02 (2%)
+muestra_estratificada = df.groupby("plan", group_keys=False).sample(frac=fraccion, random_state=42)
+
+# 4. Muestreo por Conglomerados (seleccionar 2 sucursales completas al azar)
+sucursales_elegidas = rng.choice(df["sucursal"].unique(), size=2, replace=False)
+muestra_conglomerados = df[df["sucursal"].isin(sucursales_elegidas)]    # devuelve todos los clientes que pertenezcan a cualquiera de esas size=2 sucursales
+
+# 5. Aplicación en Machine Learning: partición train/test estratificada
+X = df[["id_cliente", "sucursal"]]
+y = df["plan"]
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.02, stratify=y, random_state=42
 )
-# y_test contiene exactamente 140 Basico, 50 Pro y 10 Enterprise
+# y_test mantiene la proporción exacta: 140 Basico (70%), 50 Pro (25%) y 10 Enterprise (5%)
 ```
 
 ---
