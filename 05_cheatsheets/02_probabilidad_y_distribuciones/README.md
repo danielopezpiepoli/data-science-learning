@@ -77,7 +77,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 
 - **Cómo leer la notación (Leyenda rápida)**:
   - $P(A)$: Probabilidad de que ocurra el evento $A$.
-  - $P(A^c)$ (o $P(\bar{A})$): Probabilidad del **complemento** de $A$ (que **no** ocurra $A$).
+  - $P(A^c)$ (o $P(\bar{A})$ ): Probabilidad del **complemento** de $A$ (que **no** ocurra $A$).
   - $P(A \cup B)$: Probabilidad de la **unión** (que ocurra $A$, **o** ocurra $B$, **o** ambos a la vez).
   - $P(A \cap B)$: Probabilidad de la **intersección** (que ocurran $A$ **y** $B$ simultáneamente).
   - $P(A \mid B)$: Probabilidad **condicional** de que ocurra $A$ **dado que** (sabiendo que) ya ocurrió $B$.
@@ -106,15 +106,17 @@ $$\text{Ley de Probabilidad Total:} \qquad P(B) = P(B \mid A)P(A) + P(B \mid A^c
   | **Total Alertas** | **$590$** | **$9,410$** | **$10,000$** |
 
   1. **Extracción de probabilidades desde los datos:**
-    - **Tasa base (prevalencia):** $P(F) = \frac{100}{10,000} = 0.01 \implies P(F^c) = \frac{9,900}{10,000} = 0.99$ ($\rightarrow$ Solo el 1% de las transacciones son fraudulentas).
-    - **Sensibilidad (Recall):** $P(\text{Alerta} \mid F) = \frac{95}{100} = 0.95$ ($\rightarrow$ Si hay fraude, la alerta salta el 95% de las veces).
-    - **Especificidad y Falsos Positivos:** La especificidad es $P(\text{No Alerta} \mid F^c) = \frac{9,405}{9,900} = 0.95$, por lo que la tasa de falsos positivos es $P(\text{Alerta} \mid F^c) = \frac{495}{9,900} = 0.05$ ($\rightarrow$ Si es legítima, la alerta salta por error el 5% de las veces).
+        - **Tasa base (prevalencia):** $P(F) = \frac{100}{10,000} = 0.01 \implies P(F^c) = \frac{9,900}{10,000} = 0.99$ ($\rightarrow$ Solo el 1% de las transacciones son fraudulentas).
+        - **Sensibilidad (Recall):** $P(\text{Alerta} \mid F) = \frac{95}{100} = 0.95$ ($\rightarrow$ Si hay fraude, la alerta salta el 95% de las veces).
+        - **Especificidad y Falsos Positivos:** La especificidad es $P(\text{No Alerta} \mid F^c) = \frac{9,405}{9,900} = 0.95$, por lo que la tasa de falsos positivos es $P(\text{Alerta} \mid F^c) = \frac{495}{9,900} = 0.05$ ($\rightarrow$ Si es legítima, la alerta salta por error el 5% de las veces).
 
     2. **Aplicación del Teorema de Bayes** (¿si salta una alerta, cuál es la probabilidad real de fraude, $P(F \mid \text{Alerta})$?):
 
-    $$P(\text{Alerta}) = (0.95 \times 0.01) + (0.05 \times 0.99) = 0.0095 + 0.0495 = 0.0590$$
+$$
+P(\text{Alerta}) = (0.95 \times 0.01) + (0.05 \times 0.99) = 0.0095 + 0.0495 = 0.0590
+$$
 
-    $$P(F \mid \text{Alerta}) = \frac{0.0095}{0.0590} \approx 0.1610 \quad \text{(es decir, } 16.1\text{\%)}$$
+$$P(F \mid \text{Alerta}) = \frac{0.0095}{0.0590} \approx 0.1610 \quad (\text{es decir, } 16.1\%)$$
 
 > **Nota:** En la tabla se ve al instante sin fórmulas: de las 590 alertas que saltaron en total, solo 95 eran fraude real ($\frac{95}{590} = 0.161$, es decir, 16.1%).
 
