@@ -83,7 +83,7 @@ X_train, X_test, y_train, y_test = train_test_split(
         - **Rango y certeza:** $0 \le P(A) \le 1$, donde $P(\Omega) = 1$ (evento seguro) y $P(\emptyset) = 0$ (evento imposible).
         - **Complemento:** $P(A^c) = 1 - P(A)$.
         - **Regla de la suma (Unión):** $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
-        - **Regla del producto (Intersección):** $P(A \cap B) = P(A \mid B) \cdot P(B)$ (si $A$ y $B$ son independientes, se simplifica a $P(A) \cdot P(B)$).
+        - **Regla del producto (Intersección):** $P(A \cap B) = P(A \mid B) \cdot P(B)$ (si $A$ y $B$ son independientes, se simplifica a $P(A) \cdot P(B)$ ).
         - **Probabilidad condicional:** $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ con $P(B) > 0$.
 
 - **Cómo leer la notación (Leyenda rápida con un dado de 6 caras, $\Omega = \lbrace 1, 2, 3, 4, 5, 6 \rbrace$)**:
