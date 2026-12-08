@@ -75,6 +75,12 @@ X_train, X_test, y_train, y_test = train_test_split(
 - **Para qué sirve**: Calcula la probabilidad de que ocurra una hipótesis $A$ dado que ya observamos una evidencia $B$ (actualizando nuestra creencia previa a medida que llega nueva información).
 * **Cuándo usarlo**: En sistemas de detección de fraude, filtros de spam, diagnóstico médico, clasificación probabilística (Naive Bayes) y evaluación de métricas de modelos desbalanceados.
 
+- **Axiomas y reglas básicas**:
+  - **Rango y certeza:** $0 \le P(A) \le 1$, donde $P(\Omega) = 1$ (evento seguro) y $P(\emptyset) = 0$ (evento imposible).
+  - **Complemento:** $P(A^c) = 1 - P(A)$.
+  - **Regla de la suma (Unión):** $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+  - **Probabilidad condicional:** $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ con $P(B) > 0$.
+
 - **Cómo leer la notación (Leyenda rápida con un dado de 6 caras, $\Omega = \{1, 2, 3, 4, 5, 6\}$)**:
   - $\Omega$ y $\emptyset$: **Espacio muestral** (todos los resultados posibles: $\{1, 2, 3, 4, 5, 6\}$) y **conjunto vacío** (ningún resultado posible, ej. sacar un $7$).
   - $P(A)$: Probabilidad de que ocurra el evento $A$.
@@ -89,11 +95,6 @@ X_train, X_test, y_train, y_test = train_test_split(
   - $P(A \mid B)$: Probabilidad **condicional** de que ocurra $A$ **dado que** (sabiendo que) ya ocurrió $B$.
     - *Ejemplo*: Sabiendo que salió mayor que 3 (nuestro universo se reduce a $B = \{4, 5, 6\}$, solo 3 casos posibles), ¿cuál es la probabilidad de que además sea par ($\{4, 6\}$)? $\implies P(A \mid B) = \frac{2}{3} \approx 0.667$.
 
-- **Axiomas y reglas básicas**:
-  - **Rango y certeza:** $0 \le P(A) \le 1$, donde $P(\Omega) = 1$ (evento seguro) y $P(\emptyset) = 0$ (evento imposible).
-  - **Complemento:** $P(A^c) = 1 - P(A)$.
-  - **Regla de la suma (Unión):** $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
-  - **Probabilidad condicional:** $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ con $P(B) > 0$.
 * **Cómo interpretarlo y a qué conclusión llegar**:
     * Independencia: Dos eventos son independientes si $P(A \cap B) = P(A) \cdot P(B)$ (saber que ocurrió $B$ no cambia la probabilidad de $A$).
     * La trampa de la Tasa Base (Base-Rate Fallacy): Cuando un evento es muy raro (prevalencia $P(A)$ baja), incluso una prueba con 99% de sensibilidad generará una gran cantidad de falsos positivos, haciendo que $P(A \mid B)$ sea mucho menor de lo que dicta la intuición.
