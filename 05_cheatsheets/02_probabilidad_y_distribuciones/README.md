@@ -79,13 +79,13 @@ X_train, X_test, y_train, y_test = train_test_split(
   - $\Omega$ y $\emptyset$: **Espacio muestral** (todos los resultados posibles: $\{1, 2, 3, 4, 5, 6\}$) y **conjunto vacío** (ningún resultado posible, ej. sacar un $7$).
   - $P(A)$: Probabilidad de que ocurra el evento $A$.
     - *Ejemplo*: Sea $A$ sacar número par $\{2, 4, 6\} \implies P(A) = \frac{3}{6} = 0.50$.
-  - $P(A^c)$ (o $P(\bar{A})$): Probabilidad del **complemento** de $A$ (que **no** ocurra $A$).
+  - $P(A^c)$ (o $P(\bar{A})$ ): Probabilidad del **complemento** de $A$ (que **no** ocurra $A$).
     - *Ejemplo*: Que no salga par (es decir, sacar impar $\{1, 3, 5\}$) $\implies P(A^c) = 1 - 0.50 = 0.50$.
   - $P(A \cap B)$: Probabilidad de la **intersección** (un solo escenario: que ocurran $A$ **y** $B$ simultáneamente).
     - *Ejemplo*: Con $A = \{2, 4, 6\}$ (par) y $B = \{4, 5, 6\}$ (mayor que 3), solo sirven los números que cumplen **ambas** condiciones a la vez: $A \cap B = \{4, 6\} \implies P(A \cap B) = \frac{2}{6} \approx 0.333$.
   - $P(A \cup B)$: Probabilidad de la **unión** (tres escenarios posibles: que ocurra solo $A$, **o** solo $B$, **o** ambos a la vez).
     - *Ejemplo*: Sirven los solo pares $\{2\}$, los solo mayores que 3 $\{5\}$, y los que cumplen ambas $\{4, 6\}$: $A \cup B = \{2, 4, 5, 6\} \implies P(A \cup B) = \frac{4}{6} \approx 0.667$.
-    - *(Observa cómo verifica la regla de la suma: $P(A) + P(B) - P(A \cap B) = \frac{3}{6} + \frac{3}{6} - \frac{2}{6} = \frac{4}{6}$).*
+    > Observa cómo verifica la regla de la suma: $P(A) + P(B) - P(A \cap B) = \frac{3}{6} + \frac{3}{6} - \frac{2}{6} = \frac{4}{6}$
   - $P(A \mid B)$: Probabilidad **condicional** de que ocurra $A$ **dado que** (sabiendo que) ya ocurrió $B$.
     - *Ejemplo*: Sabiendo que salió mayor que 3 (nuestro universo se reduce a $B = \{4, 5, 6\}$, solo 3 casos posibles), ¿cuál es la probabilidad de que además sea par ($\{4, 6\}$)? $\implies P(A \mid B) = \frac{2}{3} \approx 0.667$.
 
