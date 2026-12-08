@@ -74,6 +74,15 @@ X_train, X_test, y_train, y_test = train_test_split(
 
 - **Para qué sirve**: Calcula la probabilidad de que ocurra una hipótesis $A$ dado que ya observamos una evidencia $B$ (actualizando nuestra creencia previa a medida que llega nueva información).
 * **Cuándo usarlo**: En sistemas de detección de fraude, filtros de spam, diagnóstico médico, clasificación probabilística (Naive Bayes) y evaluación de métricas de modelos desbalanceados.
+
+- **Cómo leer la notación (Leyenda rápida)**:
+  - $P(A)$: Probabilidad de que ocurra el evento $A$.
+  - $P(A^c)$ (o $P(\bar{A})$): Probabilidad del **complemento** de $A$ (que **no** ocurra $A$).
+  - $P(A \cup B)$: Probabilidad de la **unión** (que ocurra $A$, **o** ocurra $B$, **o** ambos a la vez).
+  - $P(A \cap B)$: Probabilidad de la **intersección** (que ocurran $A$ **y** $B$ simultáneamente).
+  - $P(A \mid B)$: Probabilidad **condicional** de que ocurra $A$ **dado que** (sabiendo que) ya ocurrió $B$.
+  - $\Omega$ y $\emptyset$: **Espacio muestral** (todos los resultados posibles) y **conjunto vacío** (ningún resultado posible).
+
 - **Axiomas y reglas básicas**:
   - **Rango y certeza:** $0 \le P(A) \le 1$, donde $P(\Omega) = 1$ (evento seguro) y $P(\emptyset) = 0$ (evento imposible).
   - **Complemento:** $P(A^c) = 1 - P(A)$.
@@ -110,9 +119,9 @@ $$P(\text{Alerta}) = (0.95 \times 0.01) + (0.05 \times 0.99) = 0.0095 + 0.0495 =
 
 $$P(F \mid \text{Alerta}) = \frac{0.0095}{0.0590} \approx 0.1610 \quad (16.1\%)$$
 
-  *(Observa que en la tabla se ve al instante sin fórmulas: de las $590$ alertas que saltaron en total, solo $95$ eran fraude real $\rightarrow \frac{95}{590} = 16.1\%$ )*.
+*(Observa que en la tabla se ve al instante sin fórmulas: de las $590$ alertas que saltaron en total, solo $95$ eran fraude real $\rightarrow \frac{95}{590} = 16.1\%$ )*.
 
-- **Conclusión práctica**: Aunque el detector tiene un $95\%$ de sensibilidad y un $95\%$ de especificidad, el **$83.9\%$ de las alertas ($495$ de $590$) serán falsas alarmas** debido a que el fraude real es muy poco frecuente ($1\%$). Nunca evalúes un clasificador desbalanceado usando solo *accuracy*; revisa siempre la precisión (*precision*) y el *PR-AUC*.
+- **Conclusión práctica**: Aunque el detector tiene un $95\%$ de sensibilidad y un $95\%$ de especificidad, el $83.9\%$ (porque $100\% - 16.1\% = 83.9\%$) de las alertas ($495$ de $590$) serán falsas alarmas debido a que el fraude real es muy poco frecuente ($1\%$). Nunca evalúes un clasificador desbalanceado usando solo *accuracy*; revisa siempre la precisión (*precision*) y el *PR-AUC*.
 
 
 
