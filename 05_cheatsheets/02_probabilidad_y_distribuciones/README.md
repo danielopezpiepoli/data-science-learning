@@ -76,16 +76,21 @@ X_train, X_test, y_train, y_test = train_test_split(
 * **Cuándo usarlo**: En sistemas de detección de fraude, filtros de spam, diagnóstico médico, clasificación probabilística (Naive Bayes) y evaluación de métricas de modelos desbalanceados.
 
 - **Axiomas y reglas básicas**:
-  - **Rango y certeza:** $0 \le P(A) \le 1$, donde $P(\Omega) = 1$ (evento seguro) y $P(\emptyset) = 0$ (evento imposible).
-  - **Complemento:** $P(A^c) = 1 - P(A)$.
-  - **Regla de la suma (Unión):** $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
-  - **Probabilidad condicional:** $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ con $P(B) > 0$.
+  - **Cómo se calcula $P(A)$ según el contexto:**
+    - *Enfoque clásico (equiprobabilidad — Regla de Laplace):* $P(A) = \frac{\text{Casos favorables}}{\text{Casos totales}}$ (solo válido si todos los resultados tienen la misma probabilidad, como un dado justo).
+    - *Enfoque frecuentista (datos empíricos):* $P(A) \approx \frac{n_A}{N}$ (frecuencia relativa observada en un dataset histórico).
+    - *Enfoque bayesiano:* Grado de creencia previa (*prior*) que se actualiza con nueva evidencia.
+        - **Rango y certeza:** $0 \le P(A) \le 1$, donde $P(\Omega) = 1$ (evento seguro) y $P(\emptyset) = 0$ (evento imposible).
+        - **Complemento:** $P(A^c) = 1 - P(A)$.
+        - **Regla de la suma (Unión):** $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+        - **Regla del producto (Intersección):** $P(A \cap B) = P(A \mid B) \cdot P(B)$ (si $A$ y $B$ son independientes, se simplifica a $P(A) \cdot P(B)$).
+        - **Probabilidad condicional:** $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$ con $P(B) > 0$.
 
 - **Cómo leer la notación (Leyenda rápida con un dado de 6 caras, $\Omega = \lbrace 1, 2, 3, 4, 5, 6 \rbrace$)**:
   - $\Omega$ y $\emptyset$: **Espacio muestral** (todos los resultados posibles: $\lbrace 1, 2, 3, 4, 5, 6 \rbrace$) y **conjunto vacío** (ningún resultado posible, ej. sacar un $7$).
   - $P(A)$: Probabilidad de que ocurra el evento $A$.
     - *Ejemplo*: Sea $A$ sacar número par $\lbrace 2, 4, 6 \rbrace \implies P(A) = \frac{3}{6} = 0.50$.
-  - $P(A^c)$ (o $P(\bar{A})$): Probabilidad del **complemento** de $A$ (que **no** ocurra $A$).
+  - $P(A^c)$ (o $P(\bar{A})$ ): Probabilidad del **complemento** de $A$ (que **no** ocurra $A$).
     - *Ejemplo*: Que no salga par (es decir, sacar impar $\lbrace 1, 3, 5 \rbrace$) $\implies P(A^c) = 1 - 0.50 = 0.50$.
   - $P(A \cap B)$: Probabilidad de la **intersección** (un solo escenario: que ocurran $A$ **y** $B$ simultáneamente).
     - *Ejemplo*: Con $A = \lbrace 2, 4, 6 \rbrace$ (par) y $B = \lbrace 4, 5, 6 \rbrace$ (mayor que 3), solo sirven los números que cumplen **ambas** condiciones a la vez: $A \cap B = \lbrace 4, 6 \rbrace \implies P(A \cap B) = \frac{2}{6} \approx 0.333$.
