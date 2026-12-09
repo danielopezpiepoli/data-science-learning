@@ -83,7 +83,7 @@ muestra_mas = df.sample(
 k = len(df) // n  # 10000 // 200 = 50 (división entera)
 inicio = rng.integers(0, k) # establece un número aleatorio entre 0 y 49
 muestra_sistematica = df.iloc[inicio::k].head(n)  # slicing de Python ([start : stop : step]) 
-                                                  # -> ej: [inicio=17 (ej de numero aleatorio inicial) : head(n)=200 (no pasar de n=200 registros) : k=50 (resultado de k)]
+                                                  # -> ej: [inicio=17 (ej de numero aleatorio inicial) : head(n)=200 (no pasar de n=200 registros del total de 10.000) : k=50 (resultado de k)]
 
 # 3. Muestreo Estratificado Proporcional (exactamente 140 Basico, 50 Pro, 10 Enterprise)
 fraccion = n / len(df)  # 200 / 10000 = 0.02 (2%)
@@ -179,6 +179,7 @@ $$P(F \mid \text{Alerta}) = \frac{0.0095}{0.0590} \approx 0.1610 \quad (\text{es
 
 ```python
 import pandas as pd
+from sklearn.naive_bayes import BernoulliNB
 
 # 1. Datos crudos tal como llegan de una matriz de confusión / histórico
 datos = pd.DataFrame(
@@ -188,13 +189,29 @@ datos = pd.DataFrame(
 total = datos.values.sum()
 
 # 2. Probabilidades empíricas
-p_f = datos.loc["Fraude"].sum() / total                         # 0.01
-p_alerta_dado_f = datos.loc["Fraude", "Alerta"] / datos.loc["Fraude"].sum()       # 0.95
-p_alerta_dado_no_f = datos.loc["Legitima", "Alerta"] / datos.loc["Legitima"].sum() # 0.05
+p_f = datos.loc["Fraude"].sum() / total                                           # 0.01 (Prior)
+p_alerta_dado_f = datos.loc["Fraude", "Alerta"] / datos.loc["Fraude"].sum()       # 0.95 (Sensibilidad)
+p_alerta_dado_no_f = datos.loc["Legitima", "Alerta"] / datos.loc["Legitima"].sum() # 0.05 (Tasa Falsos Positivos)
 
-# 3. Teorema de Bayes (Precision del detector)
+# 3. Teorema de Bayes (Precision del detector tras 1ª evidencia)
 p_alerta = p_alerta_dado_f * p_f + p_alerta_dado_no_f * (1 - p_f)
-p_f_dado_alerta = (p_alerta_dado_f * p_f) / p_alerta  # 0.1610169...
+p_f_dado_alerta = (p_alerta_dado_f * p_f) / p_alerta  # 0.1610 (16.1%)
+
+# 4. Actualización secuencial: llega una 2ª evidencia independiente (ej. IP extranjera)
+# El posterior anterior (0.1610) pasa a ser nuestro nuevo prior
+p_ip_dado_f = 0.80      # 80% de los fraudes vienen de IP extranjera
+p_ip_dado_no_f = 0.10   # 10% de las legítimas vienen de IP extranjera
+
+p_ip = p_ip_dado_f * p_f_dado_alerta + p_ip_dado_no_f * (1 - p_f_dado_alerta)
+p_f_final = (p_ip_dado_f * p_f_dado_alerta) / p_ip    # 0.6056 (60.6% -> ahora sí es muy probable)
+
+# 5. Aplicación en Machine Learning: Clasificador Naive Bayes con múltiples features binarias
+# X: [alerta_activada, ip_extranjera], y: [0 = Legítima, 1 = Fraude]
+X_train = [[1, 1], [1, 0], [0, 1], [0, 0], [1, 1], [0, 0]]
+y_train = [1, 0, 0, 0, 1, 0]
+
+modelo_nb = BernoulliNB().fit(X_train, y_train)
+prob_clases = modelo_nb.predict_proba([[1, 1]])  # Devuelve [P(Legítima | X), P(Fraude | X)]
 ```
 
 ---
