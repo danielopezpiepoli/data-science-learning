@@ -62,30 +62,42 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-rng = np.random.default_rng(42)
+rng = np.random.default_rng(42) # generador aleatorio con semilla 42
 
 # Base simulada de N = 10,000 clientes con estrato (plan) y conglomerado (sucursal)
 df = pd.DataFrame({
-    "id_cliente": np.arange(1, 10_001),
-    "plan": ["Basico"] * 7_000 + ["Pro"] * 2_500 + ["Enterprise"] * 500,
+    "id_cliente": np.arange(1, 10_001), # tendrá un len de 10.000
+    "plan": ["Basico"] * 7_000 + ["Pro"] * 2_500 + ["Enterprise"] * 500, # para llenar los conglomerados
     "sucursal": rng.integers(1, 101, size=10_000),  # 100 sucursales con 10.000 enteros aleatorios entre 1 y 100
 })
 n = 200
 
 # 1. Muestreo Aleatorio Simple (MAS)
-muestra_mas = df.sample(n=n, replace=False, random_state=42)
+muestra_mas = df.sample(
+    n=n,                # .sample(n=200): extrae 200 filas al azar
+    replace=False,      # un mismo cliente no sale dos veces
+    random_state=42)    
+                                                                #  
 
 # 2. Muestreo Sistemático (salto k = N / n)
 k = len(df) // n  # 10000 // 200 = 50 (división entera)
-inicio = rng.integers(0, k) # un número aleatorio entre 0 y 49
-muestra_sistematica = df.iloc[inicio::k].head(n)  # slicing de Python ([start : stop : step]) -> ej: [17 (ej de numero aleatorio inicial) : 200 (no pasar de n=200 registros) : 50 (ej de k)]
+inicio = rng.integers(0, k) # establece un número aleatorio entre 0 y 49
+muestra_sistematica = df.iloc[inicio::k].head(n)  # slicing de Python ([start : stop : step]) 
+                                                  # -> ej: [inicio=17 (ej de numero aleatorio inicial) : head(n)=200 (no pasar de n=200 registros) : k=50 (resultado de k)]
 
 # 3. Muestreo Estratificado Proporcional (exactamente 140 Basico, 50 Pro, 10 Enterprise)
 fraccion = n / len(df)  # 200 / 10000 = 0.02 (2%)
-muestra_estratificada = df.groupby("plan", group_keys=False).sample(frac=fraccion, random_state=42)
+muestra_estratificada = df.groupby(
+    "plan",     # divide la tabla en 3 subtablas (Basico, Pro, Enterprise)
+    group_keys=False).sample(   # evita que Pandas añada el nombre del plan como índice extra
+        frac=fraccion,      # toma fraccion=0.02 de filas dentro de cada grupo por separado 
+        random_state=42)
 
 # 4. Muestreo por Conglomerados (seleccionar 2 sucursales completas al azar)
-sucursales_elegidas = rng.choice(df["sucursal"].unique(), size=2, replace=False)
+sucursales_elegidas = rng.choice(
+    df["sucursal"].unique(),    # saca la lisa de 100 sucursales sin duplicados 
+    size=2,     # sortea 2 sucursales de entre las 100
+    replace=False)
 muestra_conglomerados = df[df["sucursal"].isin(sucursales_elegidas)]    # devuelve todos los clientes que pertenezcan a cualquiera de esas size=2 sucursales
 
 # 5. Aplicación en Machine Learning: partición train/test estratificada
