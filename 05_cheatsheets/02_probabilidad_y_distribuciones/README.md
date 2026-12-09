@@ -225,7 +225,7 @@ Modelan variables aleatorias que toman valores enteros contables ($k \in \lbrace
 - **Cómo leer la notación (Leyenda rápida)**:
     - $X$ y $k$: $X$ es la **variable aleatoria** (ej. "número de clics"); $k$ es un **valor numérico concreto** que puede tomar (ej. $k = 3$ clics).
     - $p$ y $q$: $p$ es la **probabilidad de éxito** en un intento ($0 \le p \le 1$); $q = 1 - p$ es la **probabilidad de fracaso**.
-    - $n$ y $\binom{n}{k}$: $n$ es el **total de intentos fijos**; $\binom{n}{k} = \frac{n!}{k!(n-k)!}$ es el **coeficiente combinatorio** ("$n$ sobre $k$"), que cuenta de cuántas formas distintas pueden ordenarse $k$ éxitos dentro de $n$ intentos.
+    - $n$ y $\binom{n}{k}$: $n$ es el **total de intentos fijos**; $\binom{n}{k} = \frac{n!}{k!(n-k)!}$ es el **coeficiente combinatorio** (" $n$ sobre $k$ "), que cuenta de cuántas formas distintas pueden ordenarse $k$ éxitos dentro de $n$ intentos.
     - $\lambda$ (lambda): **Tasa media** de ocurrencia de un evento por unidad de tiempo, área o volumen (ej. $\lambda = 4$ tickets/minuto).
     - $e$ y $k!$: $e \approx 2.71828$ es la constante de Euler; $k!$ es el **factorial** ($k! = k \times (k-1) \times \dots \times 1$, con $0! = 1$).
     - $E\left[X\right]$ y $\text{Var}(X)$: **Esperanza matemática** (promedio teórico a largo plazo) y **Varianza** (dispersión alrededor de $E\left[X\right]$ ; su raíz cuadrada $\sqrt{\text{Var}(X)}$ es la desviación estándar).
@@ -264,7 +264,7 @@ prob_fracaso = stats.bernoulli.pmf(0, p=p_emp)   # P(X = 0) = 0.82
 media, varianza = stats.bernoulli.stats(p=p_emp) # (0.18, 0.1476)
 
 # 3. Simulación de 10 nuevos visitantes individuales
-nuevos_usuarios = stats.bernoulli.rvs(p=p_emp, size=10, random_state=42)
+nuevos_usuarios = stats.bernoulli.rvs(p=p_emp, size=10, random_state=42) # array([0, 1, 0, 0, 0, 0, 0, 1, 0, 0]) -> siempre en [1] y [7] (2do y 8vo) dada la semilla=12
 ```
 
 
@@ -276,7 +276,7 @@ nuevos_usuarios = stats.bernoulli.rvs(p=p_emp, size=10, random_state=42)
 
 $$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \quad k \in \{0, 1, \dots, n\}$$
 
-$$E[X] = np \qquad \vert{} \qquad \text{Var}(X) = np(1 - p)$$
+$$E[X] = np \qquad \vert{} \qquad \text{Var}(X) = np(1 - p) \qquad \vert{} \qquad \sigma = \sqrt{\text{Var}(X)} = \sqrt{np(1 - p)}$$
 
 
 * **Ejemplo manual** (Apertura de campaña de email marketing):
@@ -303,38 +303,47 @@ prob_mas_de_3 = stats.binom.sf(3, n, p)        # P(X > 3)  = 1 - CDF(3) = 0.1208
 simulacion_lotes = stats.binom.rvs(n, p, size=1_000, random_state=42)
 ```
 
-### Distribución de Poisson ($\text{Poisson}(\lambda)$)
+### Distribución de Poisson ( $\text{Poisson}(\lambda)$ )
 
 * **Para qué sirve**: Modela el número de veces que ocurre un evento raro en un intervalo fijo de tiempo, área o volumen, dada una tasa media constante $\lambda$ (sin un techo fijo $n$ de intentos).
 * **Cuándo usarla**: Tickets de soporte recibidos por hora, caídas de un servidor al mes, llamadas en un call center o llegadas de clientes.
-* **Cómo interpretarla**: Su propiedad distintiva es la equidispersión: la media y la varianza son idénticas ($E[X] = \text{Var}(X) = \lambda$). Si en tus datos reales la varianza es mucho mayor que la media ( $\text{Var}(X) \gg E[X]$ ), existe sobredispersión y conviene usar una Binomial Negativa.
+* **Cómo interpretarla**: Su propiedad distintiva es la equidispersión: la media y la varianza son idénticas ( $E\left[X\right] = \text{Var}(X) = \lambda$ ). Si en tus datos reales la varianza es mucho mayor que la media ( $\text{Var}(X) \gg E\left[X\right]$ ), existe sobredispersión y conviene usar una Binomial Negativa.
 
 $$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \lbrace 0, 1, 2, \dots \rbrace$$
 
 $$E[X] = \lambda \qquad \vert{} \qquad \text{Var}(X) = \lambda$$
 
-* **Ejemplo manual** (Tráfico de peticiones críticas en un servidor): 
-    - Cómo llegan los datos: Al revisar los logs de monitoreo de los últimos $60$ minutos ([3, 5, 4, 2, 6, 4, ...]), cuentas un total de $240$ peticiones críticas, por lo que la tasa media es $\lambda = \frac{240}{60} = 4$ peticiones/minuto.
-    - Pregunta: ¿Cuál es la probabilidad de recibir exactamente $k = 6$ peticiones en el próximo minuto?
+> **¿De dónde sale $e^{-\lambda}$?** La distribución de Poisson nace matemáticamente como el **límite de una Binomial** cuando divides un intervalo en infinitos sub-intervalos ($n \to \infty$) y la probabilidad de éxito en cada instante se vuelve minúscula ($p = \frac{\lambda}{n} \to 0$). Al tomar ese límite aparece de forma natural la **constante de Euler**:
+> $$e = \lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n \approx 2.7182818...$$
+> En la fórmula, $e^{-\lambda} = \frac{1}{e^\lambda}$ representa exactamente **$P(X = 0)$** (la probabilidad de que ocurran cero eventos) y actúa como el factor normalizador que garantiza que todas las probabilidades sumen $1$.
 
-$$P(X = 6) = \frac{4^6 e^{-4}}{6!} = \frac{4096 \times 0.018316}{720} \approx 0.1042 \quad (10.4\%)$$
+* **Ejemplo manual (Tráfico de peticiones críticas en un servidor)**:
+  - **Cómo llegan los datos:** Al revisar los logs de monitoreo de los últimos $60$ minutos (`[3, 5, 4, 2, 6, 4, ...]`), cuentas un total de $240$ peticiones críticas, por lo que la tasa media es $\lambda = \frac{240}{60} = 4$ peticiones/minuto.
+  - **Pregunta:** ¿Cuál es la probabilidad de recibir exactamente $k = 6$ peticiones en el próximo minuto?
+  - **Paso 1 (Desglose de piezas):**
+    - $\lambda^k = 4^6 = 4,096$
+    - $k! = 6! = 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 720$
+    - $e^{-\lambda} = e^{-4} = \frac{1}{e^4} \approx \frac{1}{(2.71828)^4} = \frac{1}{54.5982} \approx 0.018316$ *(representa $P(X = 0)$, la probabilidad de 0 peticiones)*
+  - **Paso 2 (Cálculo final):**
 
-* **Conclusión práctica**: Con $\lambda = 4$, la desviación estándar es $\sigma = \sqrt{4} = 2$ peticiones/min. Recibir $6$ peticiones (solo $+1\sigma$ por encima de la media) ocurre el 10.4% de los minutos, por lo que no justifica disparar una alerta de ataque DDoS (para un umbral de alerta al 1% necesitarías $k \ge 10$ peticiones/min).
+$$P(X = 6) = \frac{4^6 e^{-4}}{6!} = \frac{4,096 \times 0.018316}{720} \approx 0.1042 \quad \text{(es decir, } 10.4\text{\%)}$$
+
+* **Conclusión práctica**: Con $\lambda = 4$, la desviación estándar es $\sigma = \sqrt{4} = 2$ peticiones/min. Recibir $6$ peticiones (solo $+1\sigma$ por encima de la media) ocurre el 10.4% de los minutos, por lo que **no** justifica disparar una alerta de ataque DDoS (para un umbral de alerta al 1% necesitarías $k \ge 10$ peticiones/min).
 
 ```python
 import numpy as np
 import scipy.stats as stats
 
-# 1. Datos crudos: conteo de peticiones por minuto durante 1 hora
-logs_minuto = np.array([3, 5, 4, 2, 6, 4] * 10)  # Media = 4.0
-lam = logs_minuto.mean()                         # 4.0
+# 1. Datos crudos: conteo de peticiones por minuto durante 1 hora (60 mediciones)
+logs_minuto = np.array([3, 5, 4, 2, 6, 4] * 10)  # Suma = 240 peticiones en 60 min
+lam = logs_minuto.mean()                         # Tasa media lambda = 240 / 60 = 4.0
 
-# 2. Probabilidades teóricas Poisson(lambda=4)
-prob_exacta_6 = stats.poisson.pmf(6, mu=lam)     # P(X = 6)  = 0.1042... (10.4%)
-prob_al_menos_6 = stats.poisson.sf(5, mu=lam)    # P(X >= 6) = P(X > 5) = 0.2149... (21.5%)
-umbral_alerta_99 = stats.poisson.ppf(0.99, mu=lam)  # 9.0 -> alerta si X >= 10
+# 2. Probabilidades teóricas Poisson(lambda=4) (en scipy, lambda se pasa como 'mu')
+prob_exacta_6 = stats.poisson.pmf(6, mu=lam)     # PMF: P(X = 6) = 0.1042 (10.4%)
+prob_al_menos_6 = stats.poisson.sf(5, mu=lam)    # SF (cola derecha): P(X > 5) = P(X >= 6) = 0.2149 (21.5%)
+umbral_alerta_99 = stats.poisson.ppf(0.99, mu=lam)  # PPF (inversa CDF): percentil 99 -> 9.0 (el 99% de los minutos normales tendrán 9 o menos peticiones) -> (alerta si X >= 10)
 
-# 3. Simulación del tráfico de los próximos 10 minutos
+# 3. Simulación (RVS) del tráfico esperado en los próximos 10 minutos
 proximos_10_min = stats.poisson.rvs(mu=lam, size=10, random_state=42)
 ```
 
