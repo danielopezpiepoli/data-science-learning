@@ -218,20 +218,57 @@ prob_clases = modelo_nb.predict_proba([[1, 1]])  # Devuelve [P(Legítima | X), P
 
 ## 3. Distribuciones Discretas (PMF)
 
-Modelan variables aleatorias que toman valores enteros contables ($k \in \{0, 1, 2, \dots\}$). La Función de Masa de Probabilidad (PMF) entrega directamente la probabilidad exacta de observar $k$: $P(X = k)$.
+Modelan variables aleatorias que toman valores enteros contables ($k \in \lbrace 0, 1, 2, \dots \rbrace$). La **Función de Masa de Probabilidad (PMF)** entrega directamente la probabilidad exacta de observar $k$: $P(X = k)$, mientras que la **Función de Distribución Acumulada (CDF)** suma probabilidades hasta $k$: $F(k) = P(X \le k)$.
 
-### Distribución de Bernoulli ($\text{Bernoulli}(p)$)
+![Distribuciones Discretas: Binomial y Poisson](assets/distribuciones_discretas.png)
 
-* **Para qué sirve**: Modela un único experimento binario con dos resultados posibles: éxito ($1$) con probabilidad $p$, o fracaso ($0$) con probabilidad $q = 1 - p$.
-* **Cuándo usarla**: Para representar una observación individual en clasificación binaria o un ensayo aislado de un A/B test.
-* **Cómo interpretarla**: Su esperanza es directamente la probabilidad de éxito $p$, y su varianza alcanza el máximo cuando $p = 0.50$ ($\text{Var}(X) = 0.25$, máxima incertidumbre).
+- **Cómo leer la notación (Leyenda rápida)**:
+    - $X$ y $k$: $X$ es la **variable aleatoria** (ej. "número de clics"); $k$ es un **valor numérico concreto** que puede tomar (ej. $k = 3$ clics).
+    - $p$ y $q$: $p$ es la **probabilidad de éxito** en un intento ($0 \le p \le 1$); $q = 1 - p$ es la **probabilidad de fracaso**.
+    - $n$ y $\binom{n}{k}$: $n$ es el **total de intentos fijos**; $\binom{n}{k} = \frac{n!}{k!(n-k)!}$ es el **coeficiente combinatorio** ("$n$ sobre $k$"), que cuenta de cuántas formas distintas pueden ordenarse $k$ éxitos dentro de $n$ intentos.
+    - $\lambda$ (lambda): **Tasa media** de ocurrencia de un evento por unidad de tiempo, área o volumen (ej. $\lambda = 4$ tickets/minuto).
+    - $e$ y $k!$: $e \approx 2.71828$ es la constante de Euler; $k!$ es el **factorial** ($k! = k \times (k-1) \times \dots \times 1$, con $0! = 1$).
+    - $E\left[X\right]$ y $\text{Var}(X)$: **Esperanza matemática** (promedio teórico a largo plazo) y **Varianza** (dispersión alrededor de $E\left[X\right]$ ; su raíz cuadrada $\sqrt{\text{Var}(X)}$ es la desviación estándar).
 
-$$P(X = k) = p^k (1 - p)^{1 - k}, \quad k \in \{0, 1\}$$
+
+### Distribución de Bernoulli ($\text{Bernoulli}(p)$ )
+
+- **Para qué sirve**: Modela un **único** experimento binario con dos resultados posibles: éxito ($1$) con probabilidad $p$, o fracaso ($0$) con probabilidad $q = 1 - p$.
+- **Cuándo usarla**: Para representar una fila individual en un problema de clasificación binaria o el resultado aislado de un usuario en un A/B test.
+- **Cómo interpretarla**: Su esperanza es directamente $p$, y su varianza alcanza el máximo en $p = 0.50$ ($\text{Var}(X) = 0.25$, máxima incertidumbre). Cuando $p$ se acerca a $0$ o $1$, la varianza tiende a $0$.
+
+$$P(X = k) = p^k (1 - p)^{1 - k}, \quad k \in \lbrace 0, 1 \rbrace$$
 
 $$E[X] = p \qquad \vert{} \qquad \text{Var}(X) = p(1 - p)$$
 
+- **Ejemplo manual (Conversión individual en una landing page)**:
+  - **Cómo llegan los datos:** Tienes el registro histórico de las últimas $N = 1,000$ visitas individuales a una página (`[0, 0, 1, 0, 0, 0, 1, ...]`), donde $180$ usuarios hicieron clic en "Comprar" ($1$) y $820$ abandonaron ($0$).
+  - **Estimación del parámetro:** $p = \frac{180}{1,000} = 0.18 \implies q = 1 - 0.18 = 0.82$.
+  - **Cálculo para el próximo usuario aislado ($n = 1$):**
+    - Probabilidad de que compre ($k = 1$): $P(X = 1) = (0.18)^1 (0.82)^0 = 0.18$ (18%).
+    - Probabilidad de que no compre ($k = 0$): $P(X = 0) = (0.18)^0 (0.82)^1 = 0.82$ (82%).
+    - Varianza del ensayo: $\text{Var}(X) = 0.18 \times 0.82 = 0.1476$.
+- **Conclusión práctica**: Bernoulli es el bloque atómico de toda la estadística discreta: sumar $n$ variables $\text{Bernoulli}(p)$ independientes genera una distribución **Binomial**.
 
-### Distribución Binomial ($\text{Binomial}(n, p)$)
+```python
+import numpy as np
+import scipy.stats as stats
+
+# 1. Datos crudos: vector binario de 1,000 visitas (180 compras, 820 abandonos)
+visitas = np.array([1] * 180 + [0] * 820)
+p_emp = visitas.mean()  # Estimación de p = 0.18
+
+# 2. Modelo teórico Bernoulli(p=0.18)
+prob_exito = stats.bernoulli.pmf(1, p=p_emp)     # P(X = 1) = 0.18
+prob_fracaso = stats.bernoulli.pmf(0, p=p_emp)   # P(X = 0) = 0.82
+media, varianza = stats.bernoulli.stats(p=p_emp) # (0.18, 0.1476)
+
+# 3. Simulación de 10 nuevos visitantes individuales
+nuevos_usuarios = stats.bernoulli.rvs(p=p_emp, size=10, random_state=42)
+```
+
+
+### Distribución Binomial ($\text{Binomial}(n, p)$ )
 
 * **Para qué sirve**: Calcula la probabilidad de obtener exactamente $k$ éxitos en $n$ ensayos de Bernoulli independientes con probabilidad constante $p$.
 * **Cuándo usarla**: Número de clics en $n$ impresiones, piezas defectuosas en un lote de tamaño $n$, o usuarios que convierten en una muestra fija.
@@ -241,42 +278,64 @@ $$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \quad k \in \{0, 1, \dots, n\}$$
 
 $$E[X] = np \qquad \vert{} \qquad \text{Var}(X) = np(1 - p)$$
 
-* **Ejemplo manual**: Un correo de campaña tiene una tasa histórica de apertura $p = 0.20$. Si lo envías a $n = 10$ clientes independientes, ¿cuál es la probabilidad de que lo abran exactamente $k = 3$?
 
-$$P(X = 3) = \binom{10}{3} (0.20)^3 (0.80)^7 = 120 \times 0.008 \times 0.2097 \approx 0.2013 \quad (20.1\%)$$
+* **Ejemplo manual** (Apertura de campaña de email marketing):
+    - Cómo llegan los datos: En campañas anteriores enviadas a $5,000$ suscriptores, $1,000$ abrieron el correo, lo que fija una tasa histórica de apertura $p = \frac{1,000}{5,000} = 0.20$. Hoy envías un lote de prueba a $n = 10$ clientes independientes.
+    - Pregunta: ¿Cuál es la probabilidad de que lo abran exactamente $k = 3$ clientes?
+        - Paso 1 (Combinaciones posibles): $\binom{10}{3} = \frac{10!}{3! \cdot 7!} = \frac{10 \times 9 \times 8}{3 \times 2 \times 1} = 120$ formas distintas de elegir qué $3$ clientes abren el correo.
+        - Paso 2 (Probabilidad):
 
-* **Conclusión práctica:** El valor esperado es $E(X) = 10 \times 0.20 = 2$ aperturas, y observar $3$ aperturas tiene una probabilidad del $20.1\%$, totalmente dentro de la variación aleatoria normal.
+            $$P(X = 3) = \binom{10}{3} (0.20)^3 (0.80)^7 = 120 \times 0.008 \times 0.2097 \approx 0.2013 \quad \text{(es decir, } 20.1\text{\%)}$$
+
+* **Conclusión práctica**: El valor esperado es $E(X) = 10 \times 0.20 = 2$ aperturas (con desviación $\sigma = \sqrt{10 \times 0.20 \times 0.80} \approx 1.26$). Observar $3$ aperturas tiene una probabilidad del 20.1%, completamente dentro de la variación aleatoria normal.
 
 
 ```python
 import scipy.stats as stats
 
 n, p = 10, 0.20
-prob_exacta_3 = stats.binom.pmf(3, n, p)       # 0.201326...
-prob_hasta_3 = stats.binom.cdf(3, n, p)        # P(X <= 3) = 0.8791...
-prob_mas_de_3 = 1 - stats.binom.cdf(3, n, p)   # P(X > 3)  = 0.1208...
+
+prob_exacta_3 = stats.binom.pmf(3, n, p)       # P(X = 3)  = 0.2013... (20.1%)
+prob_hasta_3 = stats.binom.cdf(3, n, p)        # P(X <= 3) = 0.8791... (87.9%)
+prob_mas_de_3 = stats.binom.sf(3, n, p)        # P(X > 3)  = 1 - CDF(3) = 0.1208... (12.1%)
+
+# Simulación de 1,000 lotes de 10 correos cada uno
+simulacion_lotes = stats.binom.rvs(n, p, size=1_000, random_state=42)
 ```
 
 ### Distribución de Poisson ($\text{Poisson}(\lambda)$)
 
-* **Para qué sirve**: Modela el número de veces que ocurre un evento raro en un intervalo fijo de tiempo, área o volumen, dada una tasa media constante $\lambda$.
+* **Para qué sirve**: Modela el número de veces que ocurre un evento raro en un intervalo fijo de tiempo, área o volumen, dada una tasa media constante $\lambda$ (sin un techo fijo $n$ de intentos).
 * **Cuándo usarla**: Tickets de soporte recibidos por hora, caídas de un servidor al mes, llamadas en un call center o llegadas de clientes.
-* **Cómo interpretarla**: Su propiedad distintiva es la equidispersión: la media y la varianza son iguales ($E[X] = \text{Var}(X) = \lambda$). Si en tus datos reales la varianza es mucho mayor que la media, existe sobredispersión (y conviene usar Binomial Negativa).
+* **Cómo interpretarla**: Su propiedad distintiva es la equidispersión: la media y la varianza son idénticas ($E[X] = \text{Var}(X) = \lambda$). Si en tus datos reales la varianza es mucho mayor que la media ( $\text{Var}(X) \gg E[X]$ ), existe sobredispersión y conviene usar una Binomial Negativa.
 
-$$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \{0, 1, 2, \dots\}$$
+$$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \lbrace 0, 1, 2, \dots \rbrace$$
 
 $$E[X] = \lambda \qquad \vert{} \qquad \text{Var}(X) = \lambda$$
 
-* **Ejemplo manual**: Un servidor recibe en promedio $\lambda = 4$ peticiones críticas por minuto. ¿Cuál es la probabilidad de recibir exactamente $k = 6$ peticiones en un minuto?
+* **Ejemplo manual** (Tráfico de peticiones críticas en un servidor): 
+    - Cómo llegan los datos: Al revisar los logs de monitoreo de los últimos $60$ minutos ([3, 5, 4, 2, 6, 4, ...]), cuentas un total de $240$ peticiones críticas, por lo que la tasa media es $\lambda = \frac{240}{60} = 4$ peticiones/minuto.
+    - Pregunta: ¿Cuál es la probabilidad de recibir exactamente $k = 6$ peticiones en el próximo minuto?
 
 $$P(X = 6) = \frac{4^6 e^{-4}}{6!} = \frac{4096 \times 0.018316}{720} \approx 0.1042 \quad (10.4\%)$$
 
-* **Conclusión práctica**: Con $\lambda = 4$, la desviación estándar es $\sqrt{4} = 2$ peticiones/min. Recibir $6$ peticiones ocurre el $10.4\%$ de las veces, por lo que no indica una anomalía ni un ataque DDoS.
+* **Conclusión práctica**: Con $\lambda = 4$, la desviación estándar es $\sigma = \sqrt{4} = 2$ peticiones/min. Recibir $6$ peticiones (solo $+1\sigma$ por encima de la media) ocurre el 10.4% de los minutos, por lo que no justifica disparar una alerta de ataque DDoS (para un umbral de alerta al 1% necesitarías $k \ge 10$ peticiones/min).
 
 ```python
-lam = 4
-prob_6 = stats.poisson.pmf(6, mu=lam)          # 0.104195...
-prob_al_menos_6 = stats.poisson.sf(5, mu=lam)  # P(X >= 6) = 1 - P(X <= 5) = 0.2148...
+import numpy as np
+import scipy.stats as stats
+
+# 1. Datos crudos: conteo de peticiones por minuto durante 1 hora
+logs_minuto = np.array([3, 5, 4, 2, 6, 4] * 10)  # Media = 4.0
+lam = logs_minuto.mean()                         # 4.0
+
+# 2. Probabilidades teóricas Poisson(lambda=4)
+prob_exacta_6 = stats.poisson.pmf(6, mu=lam)     # P(X = 6)  = 0.1042... (10.4%)
+prob_al_menos_6 = stats.poisson.sf(5, mu=lam)    # P(X >= 6) = P(X > 5) = 0.2149... (21.5%)
+umbral_alerta_99 = stats.poisson.ppf(0.99, mu=lam)  # 9.0 -> alerta si X >= 10
+
+# 3. Simulación del tráfico de los próximos 10 minutos
+proximos_10_min = stats.poisson.rvs(mu=lam, size=10, random_state=42)
 ```
 
 ---
