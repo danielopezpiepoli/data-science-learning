@@ -323,7 +323,8 @@ $$E[X] = \lambda \qquad \vert{} \qquad \text{Var}(X) = \lambda$$
   - **Paso 1 (Desglose de piezas):**
     - $\lambda^k = 4^6 = 4,096$
     - $k! = 6! = 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 720$
-    - $e^{-\lambda} = e^{-4} = \frac{1}{e^4} \approx \frac{1}{(2.71828)^4} = \frac{1}{54.5982} \approx 0.018316$ *(representa $P(X = 0)$, la probabilidad de 0 peticiones)*
+    - $e^{-\lambda} = e^{-4} = \frac{1}{e^4} \approx \frac{1}{(2.71828)^4} = \frac{1}{54.5982} \approx 0.018316$ 
+    > (representa $P(X = 0)$, la probabilidad de 0 peticiones)
   - **Paso 2 (Cálculo final):**
 
 $$P(X = 6) = \frac{4^6 e^{-4}}{6!} = \frac{4,096 \times 0.018316}{720} \approx 0.1042 \quad \text{(es decir, } 10.4\text{\%)}$$
@@ -409,7 +410,7 @@ $$E[X] = \mu \qquad \vert{} \qquad \text{Var}(X) = \sigma^2$$
 
 
 * **Ejemplo manual** (Latencia de respuesta de una API): 
-  - **Cómo llegan los datos**: Monitorizas $10,000$ peticiones HTTP ([192.4, 215.1, 178.9, 241.0, ...]), cuya distribución tiene forma de campana simétrica (es decir, **distribución normal**) con media $\mu = 200\text{ ms}$ y desviación estándar $\sigma = 25\text{ ms}$.
+  - **Cómo llegan los datos**: Monitorizas $10,000$ peticiones HTTP ( `[192.4, 215.1, 178.9, 241.0, ...]` ), cuya distribución tiene forma de campana simétrica (es decir, **distribución normal**) con media $\mu = 200\text{ ms}$ y desviación estándar $\sigma = 25\text{ ms}$.
   - **Pregunta**: ¿Qué porcentaje de peticiones tarda más de $250\text{ ms}$ (incumpliendo el SLA)?
   - **Paso 1 (Tipificación a $Z$)**:
   $$z = \frac{250 - 200}{25} = +2.0$$
@@ -447,7 +448,7 @@ $$E\left[X\right] = \frac{1}{\lambda} \qquad \vert{} \qquad \text{Var}(X) = \fra
 > Ojo en Python (`scipy.stats.expon`): scipy no recibe la tasa $\lambda$ directamente, sino el parámetro de escala scale, que es la media $\beta = \frac{1}{\lambda}$. Si llegan $\lambda = 4$ eventos/hora, debes pasar scale=1/4 (0.25).
 
 * **Ejemplo manual** (Tiempo entre tickets de soporte): 
-  - **Cómo llegan los datos**: En un sistema de soporte donde entran en promedio $\lambda = 4$ tickets por hora, mides los minutos transcurridos entre cada ticket consecutivo ([4.2, 22.8, 11.5, 2.1, ...]), obteniendo una media de $E\left[X\right] = \frac{1}{4} = 0.25\text{ horas}$ ($15\text{ minutos}$).
+  - **Cómo llegan los datos**: En un sistema de soporte donde entran en promedio $\lambda = 4$ tickets por hora, mides los minutos transcurridos entre cada ticket consecutivo (`[4.2, 22.8, 11.5, 2.1, ...]`), obteniendo una media de $E\left[X\right] = \frac{1}{4} = 0.25\text{ horas}$ ($15\text{ minutos}$).
   - **Pregunta**: Acaba de entrar un ticket; ¿cuál es la probabilidad de que el próximo llegue en menos de $6\text{ minutos}$ ($x = \frac{6}{60} = 0.1\text{ horas}$)?
   - **Cálculo usando la CDF** ($F(x) = 1 - e^{-\lambda x}$):
 
