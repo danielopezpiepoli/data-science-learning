@@ -264,7 +264,7 @@ prob_fracaso = stats.bernoulli.pmf(0, p=p_emp)   # P(X = 0) = 0.82
 media, varianza = stats.bernoulli.stats(p=p_emp) # (0.18, 0.1476)
 
 # 3. Simulación de 10 nuevos visitantes individuales
-nuevos_usuarios = stats.bernoulli.rvs(p=p_emp, size=10, random_state=42) # array([0, 1, 0, 0, 0, 0, 0, 1, 0, 0]) -> siempre en [1] y [7] (2do y 8vo) dada la semilla=12
+nuevos_usuarios = stats.bernoulli.rvs(p=p_emp, size=10, random_state=42) # array([0, 1, 0, 0, 0, 0, 0, 1, 0, 0]) -> siempre en [1] y [7] (2do y 8vo) dada la semilla=42
 ```
 
 
@@ -351,60 +351,119 @@ proximos_10_min = stats.poisson.rvs(mu=lam, size=10, random_state=42)
 
 ## 4. Distribuciones Continuas (PDF)
 
-Modelan variables que pueden tomar cualquier valor real dentro de un intervalo. En variables continuas, la probabilidad de un punto exacto es siempre cero ($P(X = x) = 0$); las probabilidades se calculan como el área bajo la curva de la Función de Densidad (PDF) entre dos puntos usando la Función de Distribución Acumulada (CDF): $P(a \le X \le b) = F(b) - F(a)$.
+Modelan variables que pueden tomar cualquier valor real (con decimales) dentro de un intervalo. En variables continuas, la probabilidad de un punto exacto es siempre cero ($P(X = x) = 0$); las probabilidades se calculan como el **área bajo la curva** de la Función de Densidad (PDF) entre dos puntos usando la Función de Distribución Acumulada (CDF): $P(a \le X \le b) = F(b) - F(a) = \int_a^b f(x)\,dx$.
 
 
-### Distribución Uniforme Continua ($\mathcal{U}(a, b)$)
+![Distribuciones Continuas: Uniforme, Normal y Exponencial](assets/distribuciones_continuas.png)
 
-* **Para qué sirve**: Modela fenómenos donde todos los valores dentro de un intervalo $[a, b]$ tienen exactamente la misma densidad de probabilidad.
-* **Cuándo usarla**: Generación de números pseudoaleatorios, errores de redondeo o simulaciones Monte Carlo sin información previa.
+- **Cómo leer la notación (Leyenda rápida)**:
+  - $f(x)$ y $F(x)$: $f(x)$ es la **Función de Densidad (PDF)** (marca la altura relativa de la curva en $x$, **no** es una probabilidad directa y puede ser $> 1$); $F(x) = P(X \le x)$ es la **Función de Distribución Acumulada (CDF)** (el área acumulada a la izquierda de $x$, siempre entre $0$ y $1$).
+  - $[a, b]$: **Intervalo cerrado** continuo desde el límite inferior $a$ hasta el límite superior $b$.
+  - $\mu$, $\sigma$ y $\sigma^2$: **Media poblacional** ($\mu$), **desviación estándar** ($\sigma$) y **varianza** ($\sigma^2$) de la distribución teórica.
+  - $Z$: **Puntaje estándar (*Z-score*)**, indica a cuántas desviaciones estándar $\sigma$ se encuentra un dato $X$ respecto a su media $\mu$.
+  - $\beta = \frac{1}{\lambda}$: **Parámetro de escala** en la Exponencial; mientras $\lambda$ es la *tasa* de eventos por unidad de tiempo (ej. $4$ tickets/hora), $\beta = 1/\lambda$ es el *tiempo promedio* entre eventos ($0.25$ horas $= 15$ min).
 
-$$f(x) = \frac{1}{b - a} \quad \text{para } a \le x \le b$$
+
+
+### Distribución Uniforme Continua ( $\mathcal{U}(a, b)$ )
+
+- **Para qué sirve**: Modela fenómenos donde todos los valores dentro de un intervalo $[a, b]$ tienen exactamente la misma densidad de probabilidad (un rectángulo perfecto de base $b - a$ y altura $\frac{1}{b - a}$).
+- **Cuándo usarla**: Generación de números pseudoaleatorios (`np.random.uniform`), errores de redondeo/cuantización, tiempos de espera cuando un proceso se ejecuta en ciclos fijos sin sincronización, o simulaciones Monte Carlo sin información previa.
+- **Cómo interpretarla**: La probabilidad de caer en cualquier subintervalo $[c, d]$ dentro de $[a, b]$ depende únicamente de su longitud relativa: $P(c \le X \le d) = \frac{d - c}{b - a}$.
+
+$$f(x) = \frac{1}{b - a} \quad \text{para } a \le x \le b \qquad \vert{} \qquad F(x) = \frac{x - a}{b - a}$$
 
 $$E[X] = \frac{a + b}{2} \qquad \vert{} \qquad \text{Var}(X) = \frac{(b - a)^2}{12}$$
 
+- **Ejemplo manual (Tiempo de espera de un proceso programado)**:
+  - **Cómo llegan los datos:** Un *cron job* sincroniza la base de datos exactamente cada $10$ minutos ($a = 0$, $b = 10$). Al registrar el tiempo que esperan $500$ usuarios que guardan cambios en momentos aleatorios (`[1.4, 8.7, 4.2, 9.5, ...]`), los valores se reparten de forma plana entre $0$ y $10$ minutos.
+  - **Pregunta:** ¿Cuál es la probabilidad de que un usuario espere **entre $2$ y $5$ minutos**?
+  - **Cálculo:** La densidad constante es $f(x) = \frac{1}{10 - 0} = 0.10$. El área del subintervalo $[2, 5]$ es:
 
-### Distribución Normal o Gaussiana ($\mathcal{N}(\mu, \sigma^2)$)
+$$P(2 \le X \le 5) = F(5) - F(2) = \frac{5 - 2}{10 - 0} = \frac{3}{10} = 0.30 \quad \text{(es decir, } 30.0\text{\%)}$$
+
+- **Conclusión práctica**: La espera media es $E\left[X\right] = \frac{0 + 10}{2} = 5$ minutos y su desviación estándar es $\sigma = \sqrt{\frac{(10 - 0)^2}{12}} \approx 2.89$ minutos. Cualquier ventana de 3 minutos dentro del ciclo tiene exactamente un 30% de probabilidad.
+
+```python
+import scipy.stats as stats
+
+# En scipy.stats.uniform, 'loc' es el inicio (a) y 'scale' es el ancho (b - a)
+a, b = 0, 10
+ancho = b - a
+
+prob_entre_2_y_5 = stats.uniform.cdf(5, loc=a, scale=ancho) - stats.uniform.cdf(2, loc=a, scale=ancho)  # 0.30
+percentil_90 = stats.uniform.ppf(0.90, loc=a, scale=ancho)  # 9.0 minutos
+simulacion_esperas = stats.uniform.rvs(loc=a, scale=ancho, size=5, random_state=42)
+```
+
+
+### Distribución Normal o Gaussiana ( $\mathcal{N}(\mu, \sigma^2)$ )
 
 * **Para qué sirve**: Describe fenómenos naturales y errores de medición donde los valores se agrupan simétricamente alrededor de la media $\mu$ con dispersión $\sigma$.
-* **Cuándo usarla**: Residuos de regresión, alturas, errores de sensores y cualquier promedio muestral cuando $n$ es grande.
-* **Cómo interpretarla**: Cualquier variable Normal $X \sim \mathcal{N}(\mu, \sigma^2)$ se puede transformar a la Normal Estándar $Z \sim \mathcal{N}(0, 1)$ mediante tipificación para consultar probabilidades universales.
+* **Cuándo usarla**: Residuos de modelos de regresión lineal, alturas/pesos, ruido de sensores y distribución de promedios muestrales cuando $n$ es grande (Teorema Central del Límite).
+* **Cómo interpretarla**: Cualquier variable Normal $X \sim \mathcal{N}(\mu, \sigma^2)$ se transforma a la Normal Estándar $Z \sim \mathcal{N}(0, 1)$ mediante tipificación. Sigue la regla empírica (68-95-99.7): aproximadamente el 68.27% de los datos cae en $\mu \pm 1\sigma$, el 95.45% en $\mu \pm 2\sigma$ y el 99.73% en $\mu \pm 3\sigma$.
 
 $$f(x) = \frac{1}{\sigma \sqrt{2\pi}} \exp\left(-\frac{1}{2}\left(\frac{x - \mu}{\sigma}\right)^2\right) \qquad \vert{} \qquad Z = \frac{X - \mu}{\sigma}$$
 
-* **Ejemplo manual**: Los tiempos de carga de una API siguen una distribución Normal con $\mu = 200\text{ ms}$ y $\sigma = 25\text{ ms}$. ¿Qué porcentaje de peticiones tarda más de $250\text{ ms}$?
+$$E[X] = \mu \qquad \vert{} \qquad \text{Var}(X) = \sigma^2$$
 
-$$z = \frac{250 - 200}{25} = +2.0$$
 
-* Por la regla empírica, el $95.45\%$ cae dentro de $\pm 2\sigma$, dejando un $4.55\%$ repartido entre ambas colas; solo en la cola derecha ($Z > +2.0$) queda la mitad: $2.28\%$.
-
-* **Conclusión práctica**: Solo $2.28\%$ de las peticiones superan los $250\text{ ms}$ (el percentil 95 de latencia está en $200 + 1.645(25) = 241.1\text{ ms}$).
+* **Ejemplo manual** (Latencia de respuesta de una API): 
+  - **Cómo llegan los datos**: Monitorizas $10,000$ peticiones HTTP ([192.4, 215.1, 178.9, 241.0, ...]), cuya distribución tiene forma de campana simétrica (es decir, **distribución normal**) con media $\mu = 200\text{ ms}$ y desviación estándar $\sigma = 25\text{ ms}$.
+  - **Pregunta**: ¿Qué porcentaje de peticiones tarda más de $250\text{ ms}$ (incumpliendo el SLA)?
+  - **Paso 1 (Tipificación a $Z$)**:
+  $$z = \frac{250 - 200}{25} = +2.0$$
+  - **Paso 2 (Lectura de cola)**: Por la regla empírica, el 95.45% de los datos cae dentro de $\pm 2\sigma$, dejando un 4.55% repartido simétricamente entre ambas colas; solo en la cola derecha ($Z > +2.0$) queda exactamente la mitad: $\frac{4.55\%}{2} \approx 2.28\%$.
+  - **Conclusión práctica**: Solo el 2.28% de las peticiones superan los $250\text{ ms}$ (y el percentil 95 de latencia, donde $z_{0.95} \approx 1.645$, se ubica en $200 + 1.645(25) = 241.1\text{ ms}$).
 
 ```python
-mu, sigma = 200, 25
-prob_mayor_250 = stats.norm.sf(250, loc=mu, scale=sigma)  # 0.02275 (2.28%)
-p95_latencia = stats.norm.ppf(0.95, loc=mu, scale=sigma)  # 241.12 ms (inversa de CDF)
+import numpy as np
+import scipy.stats as stats
+
+# 1. Datos crudos simulados: 10,000 latencias en ms
+rng = np.random.default_rng(42)
+latencias = rng.normal(loc=200, scale=25, size=10_000)
+mu, sigma = latencias.mean(), latencias.std(ddof=1)  # ~200 ms, ~25 ms
+
+# 2. Cálculos teóricos sobre N(200, 25^2)
+prob_mayor_250 = stats.norm.sf(250, loc=200, scale=25)         # SF: P(X > 250) = 0.02275 (2.28%)
+prob_entre_175_225 = (
+    stats.norm.cdf(225, loc=200, scale=25)
+    - stats.norm.cdf(175, loc=200, scale=25)
+)                                                              # P(175 <= X <= 225) = 0.6827 (68.3%)
+p95_latencia = stats.norm.ppf(0.95, loc=200, scale=25)         # PPF: percentil 95 = 241.12 ms
 ```
 
-### Distribución Exponencial ($\text{Exp}(\lambda)$)
+### Distribución Exponencial ( $\text{Exp}(\lambda)$ )
 
-* **Para qué sirve**: Modela el tiempo de espera continuo hasta que ocurre el próximo evento en un proceso de Poisson con tasa $\lambda$.
-* **Cuándo usarla**: Tiempo entre llegadas de usuarios, duración de llamadas de soporte, tiempo hasta el fallo de un componente (survival analysis).
-* **Cómo interpretarla**: Tiene la propiedad única de falta de memoria ($P(X > s + t \mid X > s) = P(X > t)$): el tiempo que ya llevas esperando no cambia la probabilidad de cuánto falta por esperar. (Nota: en scipy.stats.expon, el parámetro scale es la media $\beta = 1/\lambda$).
+* **Para qué sirve**: Modela el tiempo de espera continuo hasta que ocurre el próximo evento en un proceso de Poisson con tasa constante $\lambda$. (Es la contraparte continua de Poisson: Poisson cuenta cuántos eventos ocurren en un tiempo fijo; la Exponencial mide cuánto tiempo pasa entre un evento y el siguiente).
+* **Cuándo usarla**: Tiempo entre llegadas de clientes, duración de llamadas de soporte, o tiempo hasta el fallo de un componente (survival analysis / fiabilidad).
+* **Cómo interpretarla**: Tiene la propiedad única de falta de memoria ($P(X > s + t \mid X > s) = P(X > t)$): el tiempo que ya llevas esperando sin que ocurra el evento no reduce ni aumenta la probabilidad de cuánto falta por esperar. 
 
 $$f(x) = \lambda e^{-\lambda x} \quad (x \ge 0) \qquad \vert{} \qquad F(x) = P(X \le x) = 1 - e^{-\lambda x}$$
 
-$$E[X] = \frac{1}{\lambda} \qquad \vert{} \qquad \text{Var}(X) = \frac{1}{\lambda^2}$$
+$$E\left[X\right] = \frac{1}{\lambda} \qquad \vert{} \qquad \text{Var}(X) = \frac{1}{\lambda^2}$$
 
-* **Ejemplo manual**: Si llegan $\lambda = 4$ tickets por hora, el tiempo medio entre tickets es $$E[X] = \frac{1}{4} = 0.25\text{ horas} \rightarrow 15\text{ min}$$
+> Ojo en Python (`scipy.stats.expon`): scipy no recibe la tasa $\lambda$ directamente, sino el parámetro de escala scale, que es la media $\beta = \frac{1}{\lambda}$. Si llegan $\lambda = 4$ eventos/hora, debes pasar scale=1/4 (0.25).
 
-    ¿Cuál es la probabilidad de que el próximo ticket llegue en menos de $6\text{ min}$ ($0.1\text{ horas}$)?
+* **Ejemplo manual** (Tiempo entre tickets de soporte): 
+  - **Cómo llegan los datos**: En un sistema de soporte donde entran en promedio $\lambda = 4$ tickets por hora, mides los minutos transcurridos entre cada ticket consecutivo ([4.2, 22.8, 11.5, 2.1, ...]), obteniendo una media de $E\left[X\right] = \frac{1}{4} = 0.25\text{ horas}$ ($15\text{ minutos}$).
+  - **Pregunta**: Acaba de entrar un ticket; ¿cuál es la probabilidad de que el próximo llegue en menos de $6\text{ minutos}$ ($x = \frac{6}{60} = 0.1\text{ horas}$)?
+  - **Cálculo usando la CDF** ($F(x) = 1 - e^{-\lambda x}$):
 
-$$P(X \le 0.1) = 1 - e^{-4 \times 0.1} = 1 - e^{-0.4} \approx 1 - 0.6703 = 0.3297 \quad (33.0\%)$$
+  $$P(X \le 0.1) = 1 - e^{-4 \times 0.1} = 1 - e^{-0.4} \approx 1 - 0.6703 = 0.3297 \quad (33.0\%)$$
+
+  - **Conclusión práctica**: Aunque el promedio entre tickets es de $15\text{ minutos}$, la distribución Exponencial es fuertemente asimétrica a la derecha: un 33.0% de los tickets llegarán en menos de $6\text{ minutos}$ (agrupándose en ráfagas cortas), mientras que ocasionalmente habrá pausas largas.
 
 ```python
-lam = 4  # 4 eventos por hora -> media = 1/4 = 0.25 horas
-prob_antes_6min = stats.expon.cdf(0.1, scale=1/lam)  # 0.329679...
+import scipy.stats as stats
+
+lam = 4              # Tasa: 4 tickets por hora
+media_horas = 1 / lam  # Scale = 0.25 horas (15 minutos)
+
+prob_antes_6min = stats.expon.cdf(0.1, scale=media_horas)   # P(X <= 0.1 h) = 0.3297 (33.0%)
+prob_mas_de_30min = stats.expon.sf(0.5, scale=media_horas)  # P(X > 0.5 h)  = 0.1353 (13.5%)
+mediana_espera = stats.expon.ppf(0.50, scale=media_horas)   # 0.1733 h (~10.4 min, menor que la media!)
 ```
 
 ---
