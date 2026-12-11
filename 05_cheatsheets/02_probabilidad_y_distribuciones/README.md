@@ -471,8 +471,15 @@ mediana_espera = stats.expon.ppf(0.50, scale=media_horas)   # 0.1733 h (~10.4 mi
 
 ## 5. Distribuciones Muestrales (Base de la Inferencia)
 
-Son distribuciones derivadas de muestras normales que permiten construir intervalos de confianza y contrastes de hipótesis. Sus formas dependen de los grados de libertad ($\nu$), que representan el número de piezas de información independientes disponibles para estimar un parámetro.
+Son distribuciones teóricas derivadas de muestras extraídas de poblaciones normales que permiten construir intervalos de confianza y contrastes de hipótesis. Sus formas exactas dependen de los **grados de libertad ($\nu$)**, que representan el número de piezas de información independientes disponibles para estimar un parámetro tras imponer restricciones (por ejemplo, al calcular la varianza muestral $s^2$, perdemos $1$ grado de libertad porque la media $\bar{x}$ ya fija la suma de los datos, quedando $\nu = n - 1$).
 
+![Distribuciones Muestrales: Chi-cuadrado, t de Student y F de Snedecor](assets/distribuciones_muestrales.png)
+
+- **Cómo leer la notación (Leyenda rápida)**:
+  - $\nu$ (nu) o $\text{gl}$ (`df` en Python): **Grados de libertad** (*degrees of freedom*). Controlan la forma y el grosor de las colas de la distribución.
+  - $\alpha$ (alfa): **Nivel de significancia** (probabilidad de error Tipo I que toleramos en las colas, típicamente $\alpha = 0.05$, es decir, $5\%$).
+  - **Valor crítico ($t_{\text{crit}}, \chi^2_{\text{crit}}, F_{\text{crit}}$):** El umbral numérico en el eje horizontal que separa la zona "normal" de la zona de rechazo en la cola (se obtiene con `.ppf()`).
+  - $s$ y $s^2$: **Desviación estándar muestral** y **varianza muestral** (calculadas con $n - 1$ en el denominador: `ddof=1`).
 
 | Distribución | Cómo se construye | Forma y parámetros | Para qué se usa en Data Science |
 |:---|:---|:---|:---|
@@ -487,6 +494,99 @@ t_crit_5 = stats.t.ppf(0.975, df=5)     # 2.571 (Muestra pequeña: colas mucho m
 t_crit_30 = stats.t.ppf(0.975, df=30)   # 2.042 (Ya muy cerca de 1.960)
 chi2_crit = stats.chi2.ppf(0.95, df=4)  # 9.488 (Cola derecha al 95% con 4 gl)
 ```
+
+### Distribución Chi-cuadrado ( $\chi^2_\nu$ )
+
+- **Para qué sirve**: Mide cuánto se alejan las frecuencias observadas en tus datos respecto a las frecuencias que esperarías si no existiera relación alguna entre variables (o si los datos siguieran una distribución teórica).
+- **Cuándo usarla**: Pruebas de independencia $\chi^2$ en tablas de contingencia (ej. ¿el *churn* depende del método de pago?), pruebas de bondad de ajuste y selección de variables categóricas en Machine Learning (`SelectKBest(chi2)`).
+- **Cómo interpretarla**: Como suma cuadrados ($\sum Z_i^2$), nunca es negativa ($\chi^2 \ge 0$). Un valor cercano a $0$ indica coincidencia casi exacta con lo esperado; un valor grande (por encima del umbral crítico $\chi^2_{\text{crit}}$ en la cola derecha) indica discrepancia significativa. Su media es $E\left[X\right] = \nu$ y su varianza es $\text{Var}(X) = 2\nu$.
+
+$$\chi^2 = \sum_{i=1}^{k} \frac{(O_i - E_i)^2}{E_i} \qquad \vert{} \qquad \nu = (\text{filas} - 1)(\text{columnas} - 1)$$
+
+- **Ejemplo manual (Bondad de ajuste en un dado de 6 caras)**:
+  - **Cómo llegan los datos:** Lanzas un dado $N = 60$ veces para comprobar si está cargado y obtienes los conteos observados por cara: `O = [8, 9, 10, 11, 8, 14]`.
+  - **Frecuencia esperada ($E_i$):** Si el dado es justo, cada una de las $k = 6$ caras debería salir $E_i = \frac{60}{6} = 10$ veces.
+  - **Cálculo del estadístico $\chi^2$ con $\nu = 6 - 1 = 5$ grados de libertad:**
+
+  $$\chi^2 = \frac{(8-10)^2}{10} + \frac{(9-10)^2}{10} + \frac{(10-10)^2}{10} + \frac{(11-10)^2}{10} + \frac{(8-10)^2}{10} + \frac{(14-10)^2}{10}$$
+
+  $$\chi^2 = \frac{4 + 1 + 0 + 1 + 4 + 16}{10} = \frac{26}{10} = 2.60$$
+
+  - **Conclusión práctica**: Para $\nu = 5$ y un nivel de significancia $\alpha = 0.05$, el umbral crítico de cola derecha es $\chi^2_{\text{crit}} = 11.07$. Como nuestro valor observado ($2.60$) está muy por debajo de $11.07$ (*p-valor* $= 0.761$), la variación observada es perfectamente compatible con el azar: no hay evidencia de que el dado esté trucado.
+
+```python
+import numpy as np
+import scipy.stats as stats
+
+observados = np.array([8, 9, 10, 11, 8, 14])
+esperados = np.full(6, 10)  # [10, 10, 10, 10, 10, 10]
+
+chi2_stat, p_valor = stats.chisquare(f_obs=observados, f_exp=esperados)  # chi2 = 2.60, p = 0.761
+chi2_crit = stats.chi2.ppf(0.95, df=5)                                 # Umbral crítico = 11.0705
+```
+
+
+### Distribución $t$ de Student ( $t_\nu$ )
+
+- **Para qué sirve**: Estima y evalúa medias poblacionales ( $\mu$ ) cuando no conocemos la desviación estándar real de la población ( $\sigma$ ) y debemos sustituirla por la desviación estándar de nuestra muestra ( $s$ ).
+- **Cuándo usarla**: Pruebas $t$ de una muestra, comparación de medias entre dos grupos (A/B testing con muestras pequeñas), construcción de intervalos de confianza para la media y evaluación individual de cada coeficiente $\beta_j$ en una Regresión Lineal (`t-stat` en `statsmodels`).
+- **Cómo interpretarla**: Al dividir entre $s$ (que varía de muestra en muestra) en lugar de la constante $\sigma$, introducimos incertidumbre adicional. Por eso la distribución $t$ tiene colas más anchas que la Normal estándar $\mathcal{N}(0, 1)$, exigiendo valores críticos más altos para declarar significancia cuando $n$ es pequeño. A medida que $\nu = n - 1$ crece ($\nu \ge 30$), $s$ converge a $\sigma$ y la curva $t_\nu$ se funde con $\mathcal{N}(0, 1)$.
+
+$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}} \qquad \vert{} \qquad \nu = n - 1$$
+
+- **Ejemplo manual (Tiempo de onboarding en una app)**:
+  - **Cómo llegan los datos:** Un equipo afirma que el tiempo medio de registro es $\mu_0 = 10\text{ minutos}$. Mides una muestra piloto de $n = 9$ usuarios nuevos (``[11, 13, 10, 12, 14, 11, 12, 13, 12]``), obteniendo una media muestral $\bar{x} = 12\text{ min}$ y una desviación muestral $s = 1.225\text{ min}$.
+  - **Cálculo del estadístico $t$ con $\nu = 9 - 1 = 8$ grados de libertad**:
+  
+  $$t = \frac{12 - 10}{1.225 / \sqrt{9}} = \frac{2}{1.225 / 3} = \frac{2}{0.4083} \approx +4.90$$
+  
+  - **Conclusión práctica**: Con $\nu = 8$ y confianza del 95% bilateral ($\alpha = 0.05 \rightarrow 0.025$ en cada cola), el valor crítico es $t_{\text{crit}} = \pm 2.306$ (notablemente más exigente que el $\pm 1.960$ de la Normal). Como $t = 4.90 > 2.306$ (p-valor $= 0.0012$), el retraso es estadísticamente significativo.
+
+```python
+import numpy as np
+import scipy.stats as stats
+
+tiempos = np.array([11, 13, 10, 12, 14, 11, 12, 13, 12])
+n = len(tiempos)
+x_bar = tiempos.mean()          # 12.0
+s = tiempos.std(ddof=1)         # 1.2247...
+
+# Cálculo manual vs scipy
+t_manual = (x_bar - 10) / (s / np.sqrt(n))               # 4.8989...
+t_stat, p_valor = stats.ttest_1samp(tiempos, popmean=10) # t = 4.8989, p = 0.0012
+t_crit_8 = stats.t.ppf(0.975, df=n - 1)                  # 2.3060 (vs 1.9600 de Z)
+```
+
+
+### Distribución $F$ de Snedecor ( $F_{\nu_1, \nu_2}$ )
+
+- **Para qué sirve**: Compara simultáneamente dos fuentes de variabilidad (varianzas) mediante su cociente.
+- **Cuándo usarla**: Análisis de Varianza (ANOVA de un factor para comparar 3 o más medias a la vez), prueba global de significancia de un modelo de Regresión Lineal (``F-statistic`` en ``statsmodels``, que compara la varianza explicada por el modelo contra la varianza residual) y prueba de igualdad de varianzas entre dos muestras.
+- **Cómo interpretarla**: Si dos grupos tienen exactamente la misma varianza real ($\sigma_1^2 = \sigma_2^2$), el cociente de sus varianzas muestrales rondará el valor $1$. Cuanto más se aleje $F$ por encima de $1$ (superando el umbral $F_{\text{crit}}$ en la cola derecha), mayor evidencia existe de que las varianzas son distintas (o de que las medias de los grupos difieren significativamente en ANOVA).
+
+$$F = \frac{s_1^2}{s_2^2} \quad \text{(comparación de 2 varianzas)} \qquad \text{o} \qquad F = \frac{\text{Varianza entre grupos (explicada)}}{\text{Varianza dentro de grupos (residual)}}$$
+
+- **Ejemplo manual (Estabilidad de tiempos de entrega entre dos proveedores)**:
+  - **Cómo llegan los datos:** Evalúas la consistencia de dos APIs de pago. 
+    - El Proveedor A ($n_1 = 11$ pruebas, $\nu_1 = 10$) presenta una varianza muestral $s_1^2 = 36\text{ ms}^2$. 
+    - El Proveedor B ($n_2 = 16$ pruebas, $\nu_2 = 15$) presenta $s_2^2 = 12\text{ ms}^2$.
+  - **Cálculo del estadístico $F_{\nu_1, \nu_2} = F_{10, 15}$** (se coloca la varianza mayor en el numerador):
+  
+  $$F = \frac{s_1^2}{s_2^2} = \frac{36}{12} = 3.00$$
+  
+  - **Conclusión práctica**: Para $\nu_1 = 10$ y $\nu_2 = 15$ al 95% de confianza en cola derecha ($\alpha = 0.05$), el valor crítico es $F_{\text{crit}} = 2.544$. Como nuestro cociente observado ($F = 3.00 > 2.544$, p-valor $= 0.0268$) supera el umbral, concluimos que el Proveedor A es significativamente más errático e inestable que el Proveedor B.
+
+```python
+import scipy.stats as stats
+
+s1_cuadrado, df1 = 36.0, 10  # Proveedor A (n1 = 11 -> gl1 = 10)
+s2_cuadrado, df2 = 12.0, 15  # Proveedor B (n2 = 16 -> gl2 = 15)
+
+f_stat = s1_cuadrado / s2_cuadrado             # 3.00
+f_crit = stats.f.ppf(0.95, dfn=df1, dfd=df2)   # 2.5437
+p_valor = stats.f.sf(f_stat, dfn=df1, dfd=df2) # 0.0268 (< 0.05 -> varianzas distintas)
+```
+
 
 ---
 
