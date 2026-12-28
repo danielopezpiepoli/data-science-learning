@@ -45,9 +45,19 @@ def plot_discretas() -> None:
 
 
 def plot_continuas() -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
 
-    # 1. Normal
+    # 1. Uniforme Continua
+    x_unif = np.linspace(-2, 12, 400)
+    axes[0].plot(x_unif, stats.uniform.pdf(x_unif, loc=0, scale=10), color="#2563eb", linewidth=2, label="U(0, 10)")
+    axes[0].fill_between(x_unif, stats.uniform.pdf(x_unif, loc=0, scale=10), color="#2563eb", alpha=0.15)
+    axes[0].set_title("Distribución Uniforme (PDF)", fontweight="bold")
+    axes[0].set_xlabel("x")
+    axes[0].set_ylabel("Densidad f(x)")
+    axes[0].set_ylim(0, 0.14)
+    axes[0].legend()
+
+    # 2. Normal
     x_norm = np.linspace(-8, 12, 400)
     params_norm = [
         (0, 1, "μ=0, σ=1 (Estándar)", "#2563eb"),
@@ -55,30 +65,29 @@ def plot_continuas() -> None:
         (3, 1, "μ=3, σ=1 (Desplazada)", "#16a34a"),
     ]
     for mu, sigma, label, color in params_norm:
-        axes[0].plot(x_norm, stats.norm.pdf(x_norm, mu, sigma), label=label, color=color, linewidth=2)
-    axes[0].set_title("Distribución Normal (PDF)", fontweight="bold")
-    axes[0].set_xlabel("x")
-    axes[0].set_ylabel("Densidad f(x)")
-    axes[0].legend()
+        axes[1].plot(x_norm, stats.norm.pdf(x_norm, mu, sigma), label=label, color=color, linewidth=2)
+    axes[1].set_title("Distribución Normal (PDF)", fontweight="bold")
+    axes[1].set_xlabel("x")
+    axes[1].legend(fontsize=8)
 
-    # 2. Exponencial
+    # 3. Exponencial
     x_exp = np.linspace(0, 5, 400)
     for lam, color in [(0.5, "#2563eb"), (1.0, "#16a34a"), (2.5, "#dc2626")]:
-        axes[1].plot(
+        axes[2].plot(
             x_exp,
             stats.expon.pdf(x_exp, scale=1 / lam),
             label=f"λ={lam} (E[X]={1/lam:.2f})",
             color=color,
             linewidth=2,
         )
-    axes[1].set_title("Distribución Exponencial (PDF)", fontweight="bold")
-    axes[1].set_xlabel("Tiempo de espera (x)")
-    axes[1].set_ylabel("Densidad f(x)")
-    axes[1].legend()
+    axes[2].set_title("Distribución Exponencial (PDF)", fontweight="bold")
+    axes[2].set_xlabel("Tiempo de espera (x)")
+    axes[2].legend(fontsize=8)
 
     plt.tight_layout()
     plt.savefig(ASSETS_DIR / "distribuciones_continuas.png", bbox_inches="tight")
     plt.close(fig)
+
 
 
 def plot_muestrales() -> None:
@@ -135,14 +144,15 @@ def plot_tcl() -> None:
             ax.hist(muestras, bins=40, range=(0, 5), density=True, color="#3b82f6", alpha=0.65, edgecolor="white")
         else:
             muestras = rng.choice(poblacion, size=(10_000, n)).mean(axis=1)
-            ax.hist(muestras, bins=40, density=True, color="#3b82f6", alpha=0.65, edgecolor="white")
+            ax.hist(muestras, bins=40, range=(0, 2.5), density=True, color="#3b82f6", alpha=0.65, edgecolor="white")
 
-        if n > 1:
             mu = 1.0
             se = 1.0 / np.sqrt(n)
-            x_grid = np.linspace(mu - 4 * se, mu + 4 * se, 200)
+            x_grid = np.linspace(0, 2.5, 300)
             ax.plot(x_grid, stats.norm.pdf(x_grid, mu, se), "r-", linewidth=2, label="Normal teórica")
+            ax.set_xlim(0, 2.5)
             ax.legend(fontsize=8)
+
         ax.set_title(titulo, fontsize=9.5, fontweight="bold")
         ax.set_xlabel("Valor / Media muestral")
 
@@ -150,6 +160,7 @@ def plot_tcl() -> None:
     plt.tight_layout()
     plt.savefig(ASSETS_DIR / "teorema_central_limite.png", bbox_inches="tight")
     plt.close(fig)
+
 
 
 if __name__ == "__main__":

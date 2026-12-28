@@ -410,12 +410,12 @@ $$E[X] = \mu \qquad \vert{} \qquad \text{Var}(X) = \sigma^2$$
 
 
 * **Ejemplo manual** (Latencia de respuesta de una API): 
-  - **Cómo llegan los datos**: Monitorizas $10,000$ peticiones HTTP ( `[192.4, 215.1, 178.9, 241.0, ...]` ), cuya distribución tiene forma de campana simétrica (es decir, **distribución normal**) con media $\mu = 200\text{ ms}$ y desviación estándar $\sigma = 25\text{ ms}$.
-  - **Pregunta**: ¿Qué porcentaje de peticiones tarda más de $250\text{ ms}$ (incumpliendo el SLA)?
-  - **Paso 1 (Tipificación a $Z$)**:
-  $$z = \frac{250 - 200}{25} = +2.0$$
-  - **Paso 2 (Lectura de cola)**: Por la regla empírica, el 95.45% de los datos cae dentro de $\pm 2\sigma$, dejando un 4.55% repartido simétricamente entre ambas colas; solo en la cola derecha ($Z > +2.0$) queda exactamente la mitad: $\frac{4.55\%}{2} \approx 2.28\%$.
-  - **Conclusión práctica**: Solo el 2.28% de las peticiones superan los $250\text{ ms}$ (y el percentil 95 de latencia, donde $z_{0.95} \approx 1.645$, se ubica en $200 + 1.645(25) = 241.1\text{ ms}$).
+- **Cómo llegan los datos**: Monitorizas $10,000$ peticiones HTTP ( `[192.4, 215.1, 178.9, 241.0, ...]` ), cuya distribución tiene forma de campana simétrica (es decir, **distribución normal**) con media $\mu = 200\text{ ms}$ y desviación estándar $\sigma = 25\text{ ms}$.
+- **Pregunta**: ¿Qué porcentaje de peticiones tarda más de $250\text{ ms}$ (incumpliendo el SLA)?
+- **Paso 1 (Tipificación a $Z$)**:
+$$z = \frac{250 - 200}{25} = +2.0$$
+- **Paso 2 (Lectura de cola)**: Por la regla empírica, el 95.45% de los datos cae dentro de $\pm 2\sigma$, dejando un 4.55% repartido simétricamente entre ambas colas; solo en la cola derecha ($Z > +2.0$) queda exactamente la mitad: $\frac{4.55\%}{2} \approx 2.28\%$.
+- **Conclusión práctica**: Solo el 2.28% de las peticiones superan los $250\text{ ms}$ (y el percentil 95 de latencia, donde $z_{0.95} \approx 1.645$, se ubica en $200 + 1.645(25) = 241.1\text{ ms}$).
 
 ```python
 import numpy as np
@@ -429,8 +429,8 @@ mu, sigma = latencias.mean(), latencias.std(ddof=1)  # ~200 ms, ~25 ms
 # 2. Cálculos teóricos sobre N(200, 25^2)
 prob_mayor_250 = stats.norm.sf(250, loc=200, scale=25)         # SF: P(X > 250) = 0.02275 (2.28%)
 prob_entre_175_225 = (
-    stats.norm.cdf(225, loc=200, scale=25)
-    - stats.norm.cdf(175, loc=200, scale=25)
+  stats.norm.cdf(225, loc=200, scale=25)
+  - stats.norm.cdf(175, loc=200, scale=25)
 )                                                              # P(175 <= X <= 225) = 0.6827 (68.3%)
 p95_latencia = stats.norm.ppf(0.95, loc=200, scale=25)         # PPF: percentil 95 = 241.12 ms
 ```
@@ -448,13 +448,13 @@ $$E\left[X\right] = \frac{1}{\lambda} \qquad \vert{} \qquad \text{Var}(X) = \fra
 > Ojo en Python (`scipy.stats.expon`): scipy no recibe la tasa $\lambda$ directamente, sino el parámetro de escala scale, que es la media $\beta = \frac{1}{\lambda}$. Si llegan $\lambda = 4$ eventos/hora, debes pasar scale=1/4 (0.25).
 
 * **Ejemplo manual** (Tiempo entre tickets de soporte): 
-  - **Cómo llegan los datos**: En un sistema de soporte donde entran en promedio $\lambda = 4$ tickets por hora, mides los minutos transcurridos entre cada ticket consecutivo (`[4.2, 22.8, 11.5, 2.1, ...]`), obteniendo una media de $E\left[X\right] = \frac{1}{4} = 0.25\text{ horas}$ ($15\text{ minutos}$).
-  - **Pregunta**: Acaba de entrar un ticket; ¿cuál es la probabilidad de que el próximo llegue en menos de $6\text{ minutos}$ ($x = \frac{6}{60} = 0.1\text{ horas}$)?
-  - **Cálculo usando la CDF** ($F(x) = 1 - e^{-\lambda x}$):
+- **Cómo llegan los datos**: En un sistema de soporte donde entran en promedio $\lambda = 4$ tickets por hora, mides los minutos transcurridos entre cada ticket consecutivo (`[4.2, 22.8, 11.5, 2.1, ...]`), obteniendo una media de $E\left[X\right] = \frac{1}{4} = 0.25\text{ horas}$ ($15\text{ minutos}$).
+- **Pregunta**: Acaba de entrar un ticket; ¿cuál es la probabilidad de que el próximo llegue en menos de $6\text{ minutos}$ ($x = \frac{6}{60} = 0.1\text{ horas}$)?
+- **Cálculo usando la CDF** ($F(x) = 1 - e^{-\lambda x}$):
 
-  $$P(X \le 0.1) = 1 - e^{-4 \times 0.1} = 1 - e^{-0.4} \approx 1 - 0.6703 = 0.3297 \quad (33.0\%)$$
+$$P(X \le 0.1) = 1 - e^{-4 \times 0.1} = 1 - e^{-0.4} \approx 1 - 0.6703 = 0.3297 \quad (33.0\%)$$
 
-  - **Conclusión práctica**: Aunque el promedio entre tickets es de $15\text{ minutos}$, la distribución Exponencial es fuertemente asimétrica a la derecha: un 33.0% de los tickets llegarán en menos de $6\text{ minutos}$ (agrupándose en ráfagas cortas), mientras que ocasionalmente habrá pausas largas.
+- **Conclusión práctica**: Aunque el promedio entre tickets es de $15\text{ minutos}$, la distribución Exponencial es fuertemente asimétrica a la derecha: un 33.0% de los tickets llegarán en menos de $6\text{ minutos}$ (agrupándose en ráfagas cortas), mientras que ocasionalmente habrá pausas largas.
 
 ```python
 import scipy.stats as stats
@@ -476,10 +476,10 @@ Son distribuciones teóricas derivadas de muestras extraídas de poblaciones nor
 ![Distribuciones Muestrales: Chi-cuadrado, t de Student y F de Snedecor](assets/distribuciones_muestrales.png)
 
 - **Cómo leer la notación (Leyenda rápida)**:
-  - $\nu$ (nu) o $\text{gl}$ (`df` en Python): **Grados de libertad** (*degrees of freedom*). Controlan la forma y el grosor de las colas de la distribución.
-  - $\alpha$ (alfa): **Nivel de significancia** (probabilidad de error Tipo I que toleramos en las colas, típicamente $\alpha = 0.05$, es decir, $5\%$).
-  - **Valor crítico ($t_{\text{crit}}, \chi^2_{\text{crit}}, F_{\text{crit}}$):** El umbral numérico en el eje horizontal que separa la zona "normal" de la zona de rechazo en la cola (se obtiene con `.ppf()`).
-  - $s$ y $s^2$: **Desviación estándar muestral** y **varianza muestral** (calculadas con $n - 1$ en el denominador: `ddof=1`).
+- $\nu$ (nu) o $\text{gl}$ (`df` en Python): **Grados de libertad** (*degrees of freedom*). Controlan la forma y el grosor de las colas de la distribución.
+- $\alpha$ (alfa): **Nivel de significancia** (probabilidad de error Tipo I que toleramos en las colas, típicamente $\alpha = 0.05$, es decir, 5%).
+- **Valor crítico ($t_{\text{crit}}, \chi^2_{\text{crit}}, F_{\text{crit}}$):** El umbral numérico en el eje horizontal que separa la zona "normal" de la zona de rechazo en la cola (se obtiene con `.ppf()`).
+- $s$ y $s^2$: **Desviación estándar muestral** y **varianza muestral** (calculadas con $n - 1$ en el denominador: `ddof=1`).
 
 | Distribución | Cómo se construye | Forma y parámetros | Para qué se usa en Data Science |
 |:---|:---|:---|:---|
@@ -592,6 +592,8 @@ p_valor = stats.f.sf(f_stat, dfn=df1, dfd=df2) # 0.0268 (< 0.05 -> varianzas dis
 
 ## 6. Teorema Central del Límite (TCL) y Ley de los Grandes Números (LGN)
 
+![Teorema Central del Límite](assets/teorema_central_limite.png)
+
 Ambos teoremas explican por qué podemos hacer inferencia estadística sobre poblaciones desconocidas a partir de una sola muestra, pero responden a preguntas distintas:
 
 * **Ley de los Grandes Números (LGN) — *Estabilidad del promedio***:
@@ -611,7 +613,7 @@ Ambos teoremas explican por qué podemos hacer inferencia estadística sobre pob
 
     $$SE = \frac{30}{\sqrt{100}} = \frac{30}{10} = 3\text{ EUR}$$
 
-* **Conclusión práctica**: Aunque un cliente individual puede gastar $5\text{ EUR}$ o $200\text{ EUR}$, el promedio de un lote de $100$ pedidos sigue una campana Normal donde el $95\%$ de los lotes tendrá un ticket medio entre $50 - 2(3) = 44\text{ EUR}$ y $50 + 2(3) = 56\text{ EUR}$.
+* **Conclusión práctica**: Aunque un cliente individual puede gastar $5\text{ EUR}$ o $200\text{ EUR}$, el promedio de un lote de $100$ pedidos sigue una campana Normal donde el 95% de los lotes tendrá un ticket medio entre $50 - 2(3) = 44\text{ EUR}$ y $50 + 2(3) = 56\text{ EUR}$.
 
 ```python
 rng = np.random.default_rng(42)
