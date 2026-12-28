@@ -478,5 +478,5 @@ def resumen_descriptivo(df: pd.DataFrame) -> pd.DataFrame:
 Para generar o actualizar las imágenes de la carpeta `assets/`, ejecuta desde la raíz del repositorio:
 
 ```bash
-python cheatsheets/01_estadistica_descriptiva/plots.py
+python 05_cheatsheets/01_estadistica_descriptiva/plots.py
 ```

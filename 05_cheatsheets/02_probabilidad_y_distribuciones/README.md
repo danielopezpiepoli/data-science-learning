@@ -635,5 +635,5 @@ se_empirico = np.std(medias_muestrales)     # ~4.98
 Para generar o actualizar las imágenes de la carpeta `assets/`, ejecuta desde la raíz del repositorio:
 
 ```bash
-python cheatsheets/02_probabilidad_y_distribuciones/plots.py
+python 05_cheatsheets/02_probabilidad_y_distribuciones/plots.py
 ```
