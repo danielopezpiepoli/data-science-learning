@@ -29,11 +29,11 @@ Este script crea automáticamente la subcarpeta `assets/` y genera 3 figuras de 
 ## 1. Cualitativa vs. Cualitativa (Tablas de Contingencia y $V$ de Cramér)
 
 - **Para qué sirve**: Resumir el conteo conjunto de dos variables categóricas en una **tabla de contingencia** (frecuencias absolutas y porcentajes condicionales por fila o columna) y cuantificar la fuerza global de su asociación mediante **$V$ de Cramér** (normalizada entre $0$ y $1$).
-- **Cuándo usarlo**: En análisis de *churn* por tipo de contrato, conversión por canal de marketing, o diagnóstico de dependencia entre variables categóricas antes de entrenar un modelo.
+- **Cuándo usarlo**: En análisis de *churn* (cancelación o abandono de clientes) por tipo de contrato, conversión por canal de marketing, o diagnóstico de dependencia entre variables categóricas antes de entrenar un modelo.
 - **Cómo leer la notación (Leyenda rápida)**:
   - $O_{ij}$ y $E_{ij}$: Frecuencia **Observada** y frecuencia **Esperada** bajo independencia en la fila $i$, columna $j$.
   - $r$ y $c$: Número total de **filas** (*rows*) y **columnas** (*columns*) de la tabla (sin contar los totales).
-  - $\min(r - 1, c - 1)$: El menor valor entre $(r - 1)$ y $(c - 1)$; actúa como factor de escala para que $V$ nunca supere $1$ sin importar el tamaño de la tabla.
+  - $\min(r - 1, c - 1)$: El número más pequeño entre $(r - 1)$ y $(c - 1)$. El valor máximo teórico de $\chi^2$ es $N \cdot \min(r - 1, c - 1)$; dividir entre él garantiza que $V$ quede siempre entre $0$ y $1$ sin importar el tamaño de la tabla (ej. en una tabla de $5$ países $\times$ $3$ planes, sería $\min(5-1, 3-1) = \min(4, 2) = 2$).
   - $\chi^2$: Estadístico Chi-cuadrado de independencia: $\chi^2 = \sum \frac{(O_{ij} - E_{ij})^2}{E_{ij}}$, con $E_{ij} = \frac{\text{Total Fila}_i \times \text{Total Columna}_j}{N}$.
 - **Cómo interpretarlo y a qué conclusión llegar**:
   - **Frecuencias condicionales**: Nunca compares conteos crudos si los grupos tienen tamaños distintos; calcula siempre el porcentaje **por fila** (si la fila es la causa/predictor) o **por columna**.
@@ -41,24 +41,34 @@ Este script crea automáticamente la subcarpeta `assets/` y genera 3 figuras de 
     - $V < 0.10$: Asociación despreciable / nula.
     - $0.10 \le V < 0.30$: Asociación débil a moderada.
     - $V \ge 0.30$: Asociación moderada a fuerte.
-    - *(En tablas más grandes, los umbrales de Cohen se ajustan dividiendo por $\sqrt{\min(r-1, c-1)}$).*
+    - *(En tablas más grandes, los umbrales de Cohen se ajustan dividiendo por $\sqrt{\min(r-1, c-1)}$ ).*
 
 $$V = \sqrt{\frac{\chi^2}{N \cdot \min(r - 1,\ c - 1)}}$$
 
 ![Asociación Cualitativa: Conteos vs Porcentajes por fila](assets/asociacion_cualitativa.png)
 
 - **Ejemplo manual (Tipo de plan vs. Abandono / *Churn*)**:
-  - **Cómo llegan los datos:** Analizas $N = 200$ clientes clasificados en dos variables categóricas (`plan` y `estado`):
+  - **Cómo llegan los datos crudos:** En tu base de datos tienes $N = 200$ filas donde ambas columnas son **texto/categorías** (`plan`: Básico o Pro; `estado`: Activo o Churn):
 
-  | Plan \ Estado | Activo | Churn | Total Fila | % Churn (por fila) |
-  | :--- | :---: | :---: | :---: | :---: |
-  | **Básico** | $60$ | $40$ | **$100$** | 40.0% |
-  | **Pro** | $80$ | $20$ | **$100$** | 20.0% |
-  | **Total Columna** | **$140$** | **$60$** | **$200$** | **30.0%** |
+    | `id_cliente` | `plan` (Cualitativa) | `estado` (Cualitativa) |
+    | :---: | :---: | :---: |
+    | 1 | Básico | Activo |
+    | 2 | Básico | Churn |
+    | 3 | Pro | Activo |
+    | ... | ... | ... |
+
+  - **Tabla de contingencia (conteos):** Al agrupar y contar cuántas filas caen en cada combinación, obtienes los números de la tabla (no son valores de las variables, sino **conteos de clientes**):
+
+    | Plan \ Estado | Activo | Churn | Total Fila | % Churn (por fila) |
+    | :--- | :---: | :---: | :---: | :---: |
+    | **Básico** | $60$ | $40$ | **$100$** | 40.0% |
+    | **Pro** | $80$ | $20$ | **$100$** | 20.0% |
+    | **Total Columna** | **$140$** | **$60$** | **$200$** | **30.0%** |
 
   - **Paso 1 (Frecuencias esperadas $E_{ij}$ bajo independencia):** Si el plan no influyera en el *churn*, la tasa del 30% aplicaría igual a ambos grupos:
     - $E_{\text{Básico, Activo}} = \frac{100 \times 140}{200} = 70$, $\quad E_{\text{Básico, Churn}} = \frac{100 \times 60}{200} = 30$.
     - $E_{\text{Pro, Activo}} = \frac{100 \times 140}{200} = 70$, $\quad E_{\text{Pro, Churn}} = \frac{100 \times 60}{200} = 30$.
+    
   - **Paso 2 (Cálculo de $\chi^2$):**
 
 $$\chi^2 = \frac{(60 - 70)^2}{70} + \frac{(40 - 30)^2}{30} + \frac{(80 - 70)^2}{70} + \frac{(20 - 30)^2}{30} = \frac{100}{70} + \frac{100}{30} + \frac{100}{70} + \frac{100}{30} \approx 9.524$$
