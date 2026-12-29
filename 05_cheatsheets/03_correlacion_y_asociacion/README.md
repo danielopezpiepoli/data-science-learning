@@ -105,20 +105,44 @@ v_cramer = np.sqrt(chi2 / (n * min_dim))  # 0.2182...
 ## 2. Cuantitativa vs. Cuantitativa (Pearson, Spearman y Kendall)
 
 - **Para qué sirve**: Medir el grado y dirección en que dos variables numéricas ($X$ e $Y$) varían conjuntamente.
-* **Cuándo usarlo**: Análisis exploratorio de features numéricas, detección de multicolinealidad antes de ajustar una regresión lineal, o validación de relaciones entre métricas de negocio (ej. inversión publicitaria vs. ventas).
+* **Cuándo usarlo**: Análisis exploratorio de *features* numéricas, detección de multicolinealidad antes de ajustar una regresión lineal, o validación de relaciones entre métricas de negocio (ej. inversión publicitaria vs. ventas).
+
+![Correlación Cuantitativa: Lineal, Monótona y No Monótona](assets/correlacion_cuantitativa.png)
+
 - **Cómo leer la notación (Leyenda rápida)**:
-  - $z_{x_i}$ y $z_{y_i}$: Z-scores de cada observación: $z_{x_i} = \frac{x_i - \bar{x}}{s_x}$ y $z_{y_i} = \frac{y_i - \bar{y}}{s_y}$. Indican a cuántas desviaciones estándar está cada punto de su propia media.
+  - $z_{x_i}$ y $z_{y_i}$ (*Z-score* o puntaje estándar): Mide a **cuántas desviaciones estándar** está un dato respecto a su propia media ($z_{x_i} = \frac{x_i - \bar{x}}{s_x}$). 
+  **Sirve para quitar las unidades** (ej. horas vs. puntos) y comparar variables en la misma escala.
+    - Si $z = 0$ es igual al promedio; 
+    - Si $z > 0$ está por encima;
+    - Si $z < 0$ está por debajo.   
   - $\text{Cov}(X, Y)$: Covarianza muestral $\frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}$. Mide la dirección de la relación, pero su magnitud depende de las unidades (ej. euros vs. dólares).
   - $r$, $\rho$ (rho) y $\tau$ (tau): Coeficientes de Pearson, Spearman y Kendall, respectivamente.
-  - $d_i = \text{rango}(x_i) - \text{rango}(y_i)$: Diferencia entre las posiciones ordenadas de la observación $i$ en $X$ y en $Y$.
+  - $d_i = \text{rango}(x_i) - \text{rango}(y_i)$: Diferencia entre la posición ordenada de la observación $i$ en $X$ y en $Y$.
   - $C$ y $D$: Número de pares concordantes (ambas variables suben juntas) y pares discordantes (una sube mientras la otra baja) en Kendall.
+
+- **Cómo interpretar $r$, $\rho$ y $\tau$ (todos viven entre $-1$ y $+1$)**:
+  - **1. El signo indica la dirección:**
+    - **Positivo ($> 0$):** Cuando $X$ sube, $Y$ tiende a subir (ej. horas de estudio vs. nota).
+    - **Negativo ($< 0$):** Cuando $X$ sube, $Y$ tiende a bajar (ej. velocidad vs. tiempo de viaje).
+    - **Cero ($\approx 0$):** Sin relación lineal (en Pearson) o sin tendencia monótona (en Spearman/Kendall).
+    > Nota: puede haber una curva en "U" como $y = x^2$.
+
+  - **2. El valor absoluto $\vert{}r\vert{}$ indica la fuerza (guía orientativa):**
+
+    | Rango de $\vert{}r\vert{}$, $\vert{}\rho\vert{}$ o $\vert{}\tau\vert{}$ | Fuerza de la relación |
+    | :---: | :--- |
+    | $0.00 - 0.10$ | Nula o despreciable |
+    | $0.10 - 0.30$ | Débil |
+    | $0.30 - 0.50$ | Moderada |
+    | $0.50 - 0.70$ | Fuerte |
+    | $0.70 - 1.00$ | Muy fuerte a perfecta |
 
 a. **Correlación de Pearson ($r$) — Relación lineal**:
 Es la covarianza estandarizada; visto desde los z-scores, es literalmente el promedio del producto de los puntajes estandarizados de cada par $(x_i, y_i)$
 
 $$r = \frac{\text{Cov}(X, Y)}{s_x \cdot s_y} = \frac{1}{n - 1} \sum_{i=1}^{n} z_{x_i} \cdot z_{y_i}$$
 
-- Intuición de los z-scores: Si cuando $x_i$ está por encima de su media ($z_{x_i} > 0$), $y_i$ también lo está ($z_{y_i} > 0$), su producto es positivo (y si ambos están por debajo, menos por menos también da positivo). Si se mueven al revés, el producto es negativo.
+- Intuición de los z-scores: Si cuando $x_i$ está por encima de su media ($z_{x_i} > 0$), $y_i$ también lo está ($z_{y_i} > 0$), su producto es positivo (y si ambos están por debajo ( $- \times -$ ), menos por menos también da positivo). Si se mueven al revés ( $+ \times -$ ), el producto es negativo.
 - Sensibilidad: Es muy sensible a outliers extremos; un solo punto atípico puede inflar o destruir el valor de $r$.
 
 
@@ -138,9 +162,18 @@ $$\tau = \frac{C - D}{\binom{n}{2}} = \frac{2(C - D)}{n(n - 1)}$$
 - Cuándo preferirla: Con muestras pequeñas ($n < 30$) o variables ordinales con muchos empates repetidos. Su valor absoluto suele ser ligeramente menor que Spearman para la misma relación.
 
 
-- Ejemplo manual (Horas de estudio $X$ vs. Calificación $Y$ con $n = 4$):
-    - Datos crudos: $X = [1, 2, 3, 4]$ ($\bar{x} = 2.5,\ s_x = 1.291$) e $Y = [2, 4, 5, 9]$ ($\bar{y} = 5.0,\ s_y = 2.944$).
-    - Paso 1 (Pearson vía z-scores):
+### **Ejemplo manual ( Horas de estudio $X$ vs. Calificación $Y$ con $n = 4$ )**:
+- **Datos crudos:** $X = [1, 2, 3, 4]$ e $Y = [2, 4, 5, 9]$.
+    
+  - **Paso 1 (Medias y desviaciones estándar muestrales, con $n - 1 = 3$):**
+        - $\bar{x} = \frac{1 + 2 + 3 + 4}{4} = 2.5$
+        - $s_x = \sqrt{\frac{(1-2.5)^2 + (2-2.5)^2 + (3-2.5)^2 + (4-2.5)^2}{3}} = \sqrt{\frac{5.0}{3}} \approx 1.291$
+        - $\bar{y} = \frac{2 + 4 + 5 + 9}{4} = 5.0$
+        - $s_y = \sqrt{\frac{(2-5)^2 + (4-5)^2 + (5-5)^2 + (9-5)^2}{3}} = \sqrt{\frac{26.0}{3}} \approx 2.944$
+
+  - **Paso 2 (Cálculo de *z-scores* y su producto para cada fila):**
+    - *Ejemplo de cómo se llena la Fila 1 ($x_1 = 1, \dots, y_1 = 2$):*
+      $z_{x_1} = \frac{1 - 2.5}{1.291} = -1.162$, $\quad z_{y_1} = \frac{2 - 5.0}{2.944} = -1.019$, $\quad \text{producto} = (-1.162)(-1.019) = +1.184$.
 
     | $i$ | $x_i$ | $y_i$ |	$z_{x_i}$ |	$z_{y_i}$ |	$z_{x_i} \cdot z_{y_i}$ |
     |:---|:---|:---|:---|:---|:---|
@@ -149,13 +182,15 @@ $$\tau = \frac{C - D}{\binom{n}{2}} = \frac{2(C - D)}{n(n - 1)}$$
     |3 | 3 | 5 | $+0.387$ | $0.000$ | $0.000$ |
     |4 | 4 | 9 | $+1.162$ | $+1.359$ | $+1.579$ |
 
-$$r = \frac{1.184 + 0.132 + 0.000 + 1.579}{4 - 1} = \frac{2.895}{3} \approx 0.965$$
+  - **Paso 3 (Pearson $r$):** Sumamos la última columna y dividimos entre $n - 1 = 3$:
 
+    $$r = \frac{1.184 + 0.132 + 0.000 + 1.579}{4 - 1} = \frac{2.895}{3} \approx 0.965$$
 
-- Paso 2 (Spearman y Kendall): Como al ordenar $X$ de menor a mayor, $Y$ queda ya perfectamente ordenado de menor a mayor, todas las diferencias de rangos son $d_i = 0$, y todos los $\binom{4}{2} = 6$ pares son concordantes ($C = 6, D = 0$):
+  - **Paso 4 (Spearman $\rho$ y Kendall $\tau$):** Al ordenar $X$ de menor a mayor, $Y$ ya queda perfectamente ordenado de menor a mayor (`[2, 4, 5, 9]`). Por tanto, todas las diferencias de rangos son $d_i = 0$ y los $\binom{4}{2} = 6$ pares son concordantes ($C = 6, D = 0$):
     - $\rho = 1 - \frac{0}{4(16 - 1)} = 1.000$
     - $\tau = \frac{6 - 0}{6} = 1.000$
-- Conclusión práctica: La relación no es una recta perfecta ($r = 0.965$ porque el salto final de $5$ a $9$ rompe la linealidad), pero es perfectamente monótona ($\rho = 1.0$ y $\tau = 1.0$).
+
+- **Conclusión práctica**: La relación no es una recta perfecta ($r = 0.965$, porque el salto final de $5$ a $9$ rompe la linealidad), pero sigue siendo **positiva y muy fuerte**; además, es **perfectamente monótona** ($\rho = 1.0$ y $\tau = 1.0$).
 
 
 ```python
