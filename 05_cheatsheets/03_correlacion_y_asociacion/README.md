@@ -223,6 +223,9 @@ matriz_spearman = df.corr(method="spearman")  # También admite "pearson" o "ken
 
 - **Para qué sirve**: Cuantificar qué tan bien una variable categórica (ej. plan, departamento, país) separa o explica los valores de una variable numérica continua (ej. salario, gasto_mensual).
 - **Cuándo usarlo**: En EDA para evaluar qué features categóricas aportan señal predictiva real hacia un target numérico continuo, acompañado siempre de boxplots agrupados y curvas de densidad (KDE) superpuestas.
+
+![Asociación Mixta: Boxplots agrupados y densidades superpuestas](assets/asociacion_mixta_eta.png)
+
 - **Cómo leer la notación (Leyenda rápida)**:
     - $k$: Número de categorías (grupos) distintas en la variable cualitativa.
     - $n_j$ y $\bar{y}_j$: Tamaño muestral y media de la variable numérica dentro del grupo $j$.
@@ -241,20 +244,40 @@ $$\eta^2 = \frac{\text{SSB}}{\text{SST}} = \frac{\sum_{j=1}^{k} n_j (\bar{y}_j -
 
 
 - **Ejemplo manual (Salario mensual según categoría de puesto con $N = 6$)**:
-  - **Cómo llegan los datos:** 
-    - Junior ($n_1 = 3$): [1800, 2000, 2200] $\implies \bar{y}_1 = 2000$.
-    - Senior ($n_2 = 3$): [3800, 4000, 4200] $\implies \bar{y}_2 = 4000$.
-  - **Media global**: $\bar{y} = \frac{2000 \times 3 + 4000 \times 3}{6} = 3000$.
+
+  - **Cómo llegan los datos crudos:** En tu base de datos de RR. HH. tienes $N = 6$ empleados con una columna categórica (`categoria`) y una numérica continua (`salario`):
+
+    | `id_empleado` | `categoria` (Cualitativa) | `salario` (Cuantitativa) |
+    | :---: | :---: | :---: |
+    | 1 | Junior | 1800 |
+    | 2 | Junior | 2000 |
+    | 3 | Junior | 2200 |
+    | 4 | Senior | 3800 |
+    | 5 | Senior | 4000 |
+    | 6 | Senior | 4200 |
+
+      Al agrupar por categoría obtenemos:
+      - **Junior ($n_1 = 3$):** `[1800, 2000, 2200]` $\implies \bar{y}_1 = 2000$.
+      - **Senior ($n_2 = 3$):** `[3800, 4000, 4200]` $\implies \bar{y}_2 = 4000$.
+
+      - **Media global**: $\bar{y} = \frac{2000 \times 3 + 4000 \times 3}{6} = 3000$.
+
   - **Paso 1 (Variabilidad entre grupos — SSB):**
     $$\text{SSB} = 3(2000 - 3000)^2 + 3(4000 - 3000)^2 = 3(1{,}000{,}000) + 3(1{,}000{,}000) = 6{,}000{,}000$$
   - **Paso 2 (Variabilidad total — SST):**
     $$\text{SST} = (1800 - 3000)^2 + (2000 - 3000)^2 + (2200 - 3000)^2 + (3800 - 3000)^2 + (4000 - 3000)^2 + (4200 - 3000)^2$$
 
     $$\text{SST} = 1{,}440{,}000 + 1{,}000{,}000 + 640{,}000 + 640{,}000 + 1{,}000{,}000 + 1{,}440{,}000 = 6{,}160{,}000$$
-  - **Paso 3 (Cálculo de $\eta^2$ y $\eta$):**
-    $$\eta^2 = \frac{6{,}000{,}000}{6{,}160{,}000} \approx 0.974 \qquad \implies \qquad \eta = \sqrt{0.974} \approx 0.987$$
 
-- **Conclusión práctica**: La categoría (Junior vs. Senior) explica el 97.4% de la variabilidad total de los salarios ($\eta^2 = 0.974$). Visualmente, sus boxplots y curvas de densidad aparecen completamente separados sin solapamiento.
+  - **Paso 3 (Cálculo de $\eta^2$ y $\eta$):**
+    $$\eta^2 = \frac{\text{Variabilidad explicada por el grupo (SSB)}}{\text{Variabilidad total (SST)}} =  \frac{6{,}000{,}000}{6{,}160{,}000} \approx 0.974 \qquad \implies \qquad \eta = \sqrt{0.974} \approx 0.987$$
+
+
+- **Conclusión práctica**: La categoría (`Junior` vs. `Senior`) explica el **97.4%** de la variabilidad total de los salarios ($\eta^2 = 0.974$). Visualmente, sus *boxplots* y curvas de densidad aparecen completamente separados sin solapamiento.
+  - **Cómo leer ambos valores (ambos son adimensionales, sin unidades):**
+    - **$\eta^2 = 0.974$ (sin raíz) → Varianza explicada (escala cuadrática, análoga a $R^2$):** Es el dato principal para la conclusión. Se lee como **porcentaje**: del 100% de la variación en los salarios, el 97.4% se debe al salto entre `Junior` y `Senior`, y solo el 2.6% restante a diferencias internas dentro de cada grupo.
+    - **$\eta = 0.987$ (con raíz) → Fuerza de asociación (escala lineal, análoga a $|r|$ de Pearson; cuando solo hay 2 grupos, $\eta = |r|$):** **No** es un porcentaje ni se usa para redactar el "cuánto explica". Sirve únicamente para **comparar** la fuerza de esta variable categórica en la misma escala $[0, 1]$ que las correlaciones lineales de Pearson ($r$) o Spearman ($\rho$) de otras variables numéricas (por ejemplo, comparar `categoria` con $\eta = 0.987$ frente a `edad` con $r = 0.60$).
+
 
 ```python
 import numpy as np
