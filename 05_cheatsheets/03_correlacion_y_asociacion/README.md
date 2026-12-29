@@ -41,7 +41,7 @@ Este script crea automáticamente la subcarpeta `assets/` y genera 3 figuras de 
     - $V < 0.10$: Asociación despreciable / nula.
     - $0.10 \le V < 0.30$: Asociación débil a moderada.
     - $V \ge 0.30$: Asociación moderada a fuerte.
-    - *(En tablas más grandes, los umbrales de Cohen se ajustan dividiendo por $\sqrt{\min(r-1, c-1)}$ ).*
+    > En tablas más grandes, los umbrales de Cohen se ajustan dividiendo por $\sqrt{\min(r-1, c-1)}$
 
 $$V = \sqrt{\frac{\chi^2}{N \cdot \min(r - 1,\ c - 1)}}$$
 
