@@ -172,7 +172,7 @@ $$\tau = \frac{C - D}{\binom{n}{2}} = \frac{2(C - D)}{n(n - 1)}$$
         - $s_y = \sqrt{\frac{(2-5)^2 + (4-5)^2 + (5-5)^2 + (9-5)^2}{3}} = \sqrt{\frac{26.0}{3}} \approx 2.944$
 
   - **Paso 2 (Cálculo de *z-scores* y su producto para cada fila):**
-    - *Ejemplo de cómo se llena la Fila 1 ( $x_1 = 1, \dots, y_1 = 2$ ):*
+    - Ejemplo de cómo se llena la Fila 1 ( $x_1 = 1, \dots, y_1 = 2$ ):
       $z_{x_1} = \frac{1 - 2.5}{1.291} = -1.162$, $\quad z_{y_1} = \frac{2 - 5.0}{2.944} = -1.019$, $\quad \text{producto} = (-1.162)(-1.019) = +1.184$.
 
     | $i$ | $x_i$ | $y_i$ |	$z_{x_i}$ |	$z_{y_i}$ |	$z_{x_i} \cdot z_{y_i}$ |
