@@ -23,6 +23,7 @@ Este script crea automáticamente la subcarpeta `assets/` y genera **6 figuras d
 | **Comparar la media de 1 muestra vs. un valor teórico $\mu_0$** | $t$-test de 1 muestra | 1 Cuantitativa | Normalidad o $n \ge 30$. |
 | **Comparar las medias de 2 grupos distintos (ej. A/B test)** | $t$-test independiente (Welch) | 1 Cualitativa (2 grupos) vs. 1 Cuantitativa | Independencia y normalidad; Welch no exige varianzas iguales. |
 | **Comparar las medias de 3 o más grupos a la vez** | ANOVA de 1 factor ($F$) | 1 Cualitativa ($k \ge 3$) vs. 1 Cuantitativa | Independencia, normalidad y varianzas similares. |
+| **Comparar las medias de 3 o más grupos a la vez** | ANOVA de 1 factor ($F$) + Tukey HSD | 1 Cualitativa ($k \ge 3$) vs. 1 Cuantitativa | Independencia, normalidad y varianzas similares. |
 | **Evaluar si 2 variables categóricas son independientes** | Chi-cuadrado ($\chi^2$) | 2 Cualitativas | Frecuencias esperadas $E_{ij} \ge 5$ en la mayoría de celdas. |
 | **Comparar 2 grupos con asimetría fuerte u *outliers*** | Mann-Whitney U | 1 Cualitativa (2 grupos) vs. 1 Cuantitativa/Ordinal | No exige normalidad (trabaja sobre rangos). |
 
