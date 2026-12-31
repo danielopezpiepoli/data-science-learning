@@ -285,6 +285,57 @@ f_stat, p_val = stats.f_oneway(canal_a, canal_b, canal_c)
 print(f"F = {f_stat:.2f}, p-value = {p_val:.6f}")  # F = 91.00, p = 0.000032
 ```
 
+
+#### Paso siguiente (*post-hoc*): Prueba HSD de Tukey (*Honestly Significant Difference*)
+
+- **Para qué sirve**: Cuando ANOVA rechaza $H_0$ ($p\text{-value} \le 0.05$), solo sabes que **al menos uno** de los grupos es distinto, pero no **cuál**. Tukey HSD compara **todos los pares posibles** (ej. A vs. B, A vs. C, B vs. C) manteniendo controlada la tasa global de falsos positivos (Error Tipo I) al nivel $\alpha$.
+- **Cuándo usarlo**: Exclusivamente **después** de un ANOVA significativo ($k \ge 3$ grupos) cuando quieres identificar exactamente qué pares de medias difieren. *(En la versión clásica se asumen tamaños de grupo iguales $n$ y varianzas homogéneas).*
+- **Cómo leer la notación (Leyenda rápida)**:
+  - $\text{HSD}$: **Diferencia Mínima Significativa** (*Honestly Significant Difference*). Es el umbral en las unidades originales de tus datos (ej. euros): si dos medias se separan al menos en $\text{HSD}$, la diferencia es real.
+  - $q_{\alpha,\ k,\ N - k}$: Valor crítico de la **distribución del rango estudentizado** (parecida a la tabla $t$, pero depende del número de grupos $k$ y los grados de libertad del error $N - k$).
+  - $\text{MSW}$: Varianza residual dentro de los grupos (*Mean Square Within*, **la misma que ya calculaste en ANOVA**).
+  - $n$: Número de observaciones dentro de cada grupo (en diseño balanceado).
+- **Fórmula**:
+
+$$\text{HSD} = q_{\alpha,\ k,\ N - k} \cdot \sqrt{\frac{\text{MSW}}{n}}$$
+
+- **Cómo interpretar los resultados**:
+  - Calculas la diferencia absoluta entre cada par de medias $\vert{}\bar{x}_i - \bar{x}_j\vert{}$ y la comparas con $\text{HSD}$:
+    - Si **$\vert{}\bar{x}_i - \bar{x}_j\vert{} > \text{HSD}$** (o equivalentemente *p-value* ajustado $\le \alpha$): esos dos grupos **son significativamente distintos**.
+    - Si **$\vert{}\bar{x}_i - \bar{x}_j\vert{} \le \text{HSD}$** (*p-value* ajustado $> \alpha$): no hay evidencia suficiente para afirmar que difieran.
+
+![Tukey HSD: Comparación por pares](assets/tukey_hsd.png)
+
+- **Ejemplo manual (Continuación del ANOVA de los 3 canales de venta)**:
+  - **Datos que ya tenemos de ANOVA:** $k = 3$ grupos (`A`, `B`, `C`), $n = 3$ días por grupo ($N = 9$), grados de libertad del error $N - k = 6$, $\text{MSW} = 1.00$, y medias $\bar{x}_A = 20.0$, $\bar{x}_B = 21.0$, $\bar{x}_C = 30.0\text{ EUR}$.
+  - **Paso 1 (Valor crítico $q$):** Para $\alpha = 0.05$, $k = 3$ y $N - k = 6$, la tabla del rango estudentizado da $q_{0.05,\ 3,\ 6} = 4.339$.
+  - **Paso 2 (Cálculo del umbral HSD):**
+
+$$\text{HSD} = 4.339 \cdot \sqrt{\frac{1.00}{3}} = 4.339 \times 0.577 \approx 2.50\text{ EUR}$$
+
+  - **Paso 3 (Comparación de todos los pares contra $\text{HSD} = 2.50\text{ EUR}$):**
+
+    | Par comparado | $\vert{}\bar{x}_i - \bar{x}_j\vert{}$ | ¿Supera $\text{HSD} = 2.50$? | Decisión estadística |
+    | :--- | :---: | :---: | :--- |
+    | **Canal A vs. Canal B** | $\vert{}20.0 - 21.0\vert{} = 1.00\text{ EUR}$ | No ($1.00 \le 2.50$) | Sin diferencia significativa |
+    | **Canal A vs. Canal C** | $\vert{}20.0 - 30.0\vert{} = 10.00\text{ EUR}$ | Sí ($10.00 > 2.50$) | **C supera significativamente a A** |
+    | **Canal B vs. Canal C** | $\vert{}21.0 - 30.0\vert{} = 9.00\text{ EUR}$ | Sí ($9.00 > 2.50$) | **C supera significativamente a B** |
+
+- **Conclusión práctica**: Gracias a Tukey HSD ya no nos quedamos en el *"alguno es distinto"* de ANOVA: ahora sabemos con rigor que los canales **A y B se comportan igual** (20 y 21 EUR no difieren significativamente), mientras que el **Canal C (30 EUR)** es el único que se separa de forma real de los otros dos.
+
+```python
+from scipy.stats import tukey_hsd
+
+res = tukey_hsd(canal_a, canal_b, canal_c)
+print(res)
+# Pairwise Group Comparisons (95.0% Confidence Interval)
+# (0 - 1) [A vs B]: Statistic = -1.00, p-value = 0.471  -> No hay diferencia real
+# (0 - 2) [A vs C]: Statistic = -10.00, p-value = 0.000 -> C supera a A
+# (1 - 2) [B vs C]: Statistic = -9.00, p-value = 0.000  -> C supera a B
+```
+
+
+
 ---
 
 

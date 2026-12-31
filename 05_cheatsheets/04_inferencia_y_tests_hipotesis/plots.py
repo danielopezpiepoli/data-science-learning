@@ -131,6 +131,50 @@ def plot_anova_un_factor() -> None:
     plt.close(fig)
 
 
+def plot_tukey_hsd() -> None:
+    canal_a = np.array([19, 20, 21])
+    canal_b = np.array([20, 21, 22])
+    canal_c = np.array([29, 30, 31])
+
+    res = stats.tukey_hsd(canal_a, canal_b, canal_c)
+    ci = res.confidence_interval(confidence_level=0.95)
+
+    pares = ["Canal A vs. B", "Canal A vs. C", "Canal B vs. C"]
+    # Diferencias entre medias: (0-1), (0-2), (1-2)
+    indices = [(0, 1), (0, 2), (1, 2)]
+
+    fig, ax = plt.subplots(figsize=(8.0, 3.8))
+    for y, (label, (i, j)) in enumerate(zip(pares, indices)):
+        diff = res.statistic[i, j]
+        low = ci.low[i, j]
+        high = ci.high[i, j]
+        p_val = res.pvalue[i, j]
+        sig = p_val <= 0.05
+        color = "#16a34a" if sig else "#64748b"
+
+        ax.errorbar(
+            diff, y,
+            xerr=[[diff - low], [high - diff]],
+            fmt="o", color=color, ecolor=color,
+            capsize=5, markersize=7, linewidth=2.2,
+        )
+        etiqueta = f"Δ = {diff:.1f} EUR (p = {p_val:.3f})"
+        ax.text(diff, y + 0.18, etiqueta, ha="center", va="bottom",
+                fontsize=8.5, fontweight="bold", color=color)
+
+    ax.axvline(0, color="#dc2626", linestyle="--", linewidth=1.6, label="Sin diferencia (Δ = 0)")
+    ax.set_yticks(range(len(pares)))
+    ax.set_yticklabels(pares)
+    ax.set_ylim(-0.6, 2.7)
+    ax.set_xlabel("Diferencia de medias e IC al 95% (EUR)")
+    ax.set_title("Tukey HSD: Comparación por pares tras ANOVA", fontweight="bold")
+    ax.legend(loc="lower left")
+
+    plt.tight_layout()
+    plt.savefig(ASSETS_DIR / "tukey_hsd.png", bbox_inches="tight")
+    plt.close(fig)
+
+
 def plot_chi_cuadrado() -> None:
     categorias = ["Básico\nActivo", "Básico\nChurn", "Pro\nActivo", "Pro\nChurn"]
     observados = [60, 40, 80, 20]
@@ -191,6 +235,7 @@ if __name__ == "__main__":
     plot_hipotesis_errores_potencia()
     plot_ttest_welch()
     plot_anova_un_factor()
+    plot_tukey_hsd()
     plot_chi_cuadrado()
     plot_mann_whitney_u()
     print(f"Gráficas generadas correctamente en: {ASSETS_DIR}")
